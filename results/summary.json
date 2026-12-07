@@ -1,0 +1,78 @@
+{
+  "agent_acts_needing_approval": 0,
+  "agent_acts_needing_approval_pct_of_agents": 0.0,
+  "agents_with_any_approval_step": 0,
+  "blockers": {
+    "Open webhook trigger anyone can call": 4
+  },
+  "by_function": {
+    "Customer support": {
+      "Fix first": 2,
+      "Ready to scale": 0,
+      "Ready with gaps": 0,
+      "n": 2
+    },
+    "Data and reporting": {
+      "Fix first": 0,
+      "Ready to scale": 0,
+      "Ready with gaps": 1,
+      "n": 1
+    },
+    "Engineering and DevOps": {
+      "Fix first": 2,
+      "Ready to scale": 0,
+      "Ready with gaps": 2,
+      "n": 4
+    },
+    "Finance and accounting": {
+      "Fix first": 0,
+      "Ready to scale": 0,
+      "Ready with gaps": 1,
+      "n": 1
+    },
+    "HR and recruiting": {
+      "Fix first": 0,
+      "Ready to scale": 0,
+      "Ready with gaps": 1,
+      "n": 1
+    },
+    "Marketing and content": {
+      "Fix first": 0,
+      "Ready to scale": 3,
+      "Ready with gaps": 6,
+      "n": 9
+    },
+    "Personal productivity": {
+      "Fix first": 0,
+      "Ready to scale": 0,
+      "Ready with gaps": 1,
+      "n": 1
+    },
+    "Sales and CRM": {
+      "Fix first": 0,
+      "Ready to scale": 0,
+      "Ready with gaps": 1,
+      "n": 1
+    }
+  },
+  "created_from": "2026-10-16",
+  "created_to": "2026-10-17",
+  "keys_in_params": 0,
+  "mean_nodes": 15.1,
+  "median_nodes": 13,
+  "no_error_path": 17,
+  "open_trigger_risky": 4,
+  "sensitive": 10,
+  "verdict_pct": {
+    "Fix first": 20.0,
+    "Ready to scale": 15.0,
+    "Ready with gaps": 65.0
+  },
+  "verdicts": {
+    "Fix first": 4,
+    "Ready to scale": 3,
+    "Ready with gaps": 13
+  },
+  "with_agent": 0,
+  "workflows": 20
+}

@@ -1,0 +1,625 @@
+[
+ {
+  "actions": [
+   "Submit paid Shotstack render jobs (AI image, video, music and voice generation spend)",
+   "Write video files to the local disk"
+  ],
+  "agent_needs_approval": false,
+  "agent_reason": "",
+  "agent_unattended": false,
+  "approval_steps": 0,
+  "apps": [
+   "httpRequest",
+   "shotstack"
+  ],
+  "blockers": [],
+  "created": "2026-10-16",
+  "error_path": true,
+  "function": "Marketing and content",
+  "has_agent": false,
+  "id": 21122,
+  "name": "Create beat-synced AI promo shorts from CSV with Claude Opus and Shotstack",
+  "node_count": 26,
+  "open_trigger_risk": "none",
+  "owner_role": "Marketing content operations lead",
+  "process": "Generate AI promo short videos from CSV rows via Shotstack",
+  "secrets": [],
+  "sensitivity": "internal",
+  "top_fix": "Add a per-run spend cap or a human approval of Claude's edit before each paid Shotstack render, and move file storage off the n8n host disk to managed storage.",
+  "url": "https://n8n.io/workflows/21122",
+  "verdict": "Ready to scale"
+ },
+ {
+  "actions": [
+   "Paid Shotstack image generation of the host",
+   "Paid Shotstack video renders per episode (with retry)",
+   "Writing episode video files to the server disk"
+  ],
+  "agent_needs_approval": false,
+  "agent_reason": "",
+  "agent_unattended": false,
+  "approval_steps": 0,
+  "apps": [
+   "dataTable",
+   "httpRequest",
+   "shotstack"
+  ],
+  "blockers": [],
+  "created": "2026-10-16",
+  "error_path": true,
+  "function": "Marketing and content",
+  "has_agent": false,
+  "id": 21123,
+  "name": "Generate daily AI video show episodes with Claude, Shotstack and Gemini",
+  "node_count": 36,
+  "open_trigger_risk": "none",
+  "owner_role": "Content marketing / video production lead",
+  "process": "Generate daily AI-hosted video show episodes and save them to disk",
+  "secrets": [],
+  "sensitivity": "internal",
+  "top_fix": "Cap episodes per run and add a spend limit or alert on Shotstack renders, since the daily schedule plus retries can run up generation costs unattended.",
+  "url": "https://n8n.io/workflows/21123",
+  "verdict": "Ready to scale"
+ },
+ {
+  "actions": [
+   "Post digest message to internal Slack channel"
+  ],
+  "agent_needs_approval": false,
+  "agent_reason": "",
+  "agent_unattended": false,
+  "approval_steps": 0,
+  "apps": [
+   "rssFeedRead",
+   "slack"
+  ],
+  "blockers": [],
+  "created": "2026-10-16",
+  "error_path": false,
+  "function": "Marketing and content",
+  "has_agent": false,
+  "id": 21124,
+  "name": "Send a daily keyword-filtered RSS news digest to Slack",
+  "node_count": 5,
+  "open_trigger_risk": "none",
+  "owner_role": "Marketing or communications team lead",
+  "process": "Post daily keyword-filtered RSS news digest to Slack channel",
+  "secrets": [],
+  "sensitivity": "none",
+  "top_fix": "Add an error path that alerts the owner when a feed fails or the Slack post errors, and move feeds and keywords into a shared config the team can edit without touching code.",
+  "url": "https://n8n.io/workflows/21124",
+  "verdict": "Ready with gaps"
+ },
+ {
+  "actions": [
+   "Update prospect rows in the Google Sheet with names, positions and email addresses",
+   "Spend Hunter.io API credits on Domain Search and Email Verifier calls"
+  ],
+  "agent_needs_approval": false,
+  "agent_reason": "",
+  "agent_unattended": false,
+  "approval_steps": 0,
+  "apps": [
+   "googleSheets",
+   "httpRequest"
+  ],
+  "blockers": [],
+  "created": "2026-10-16",
+  "error_path": false,
+  "function": "Sales and CRM",
+  "has_agent": false,
+  "id": 21126,
+  "name": "Turn company lists into verified prospect emails with Hunter.io and Google Sheets",
+  "node_count": 15,
+  "open_trigger_risk": "none",
+  "owner_role": "Sales operations / RevOps lead",
+  "process": "Enrich target company list with verified prospect emails via Hunter",
+  "secrets": [],
+  "sensitivity": "customer personal data",
+  "top_fix": "Move the Hunter API key out of the CONFIG Set node and URL query strings into an n8n credential (header auth), and add error handling plus credit limits so failed or rate-limited calls don't silently burn quota or misalign index-paired results.",
+  "url": "https://n8n.io/workflows/21126",
+  "verdict": "Ready with gaps"
+ },
+ {
+  "actions": [
+   "Email diagnostics report via Gmail"
+  ],
+  "agent_needs_approval": false,
+  "agent_reason": "",
+  "agent_unattended": false,
+  "approval_steps": 0,
+  "apps": [
+   "gmail",
+   "googleDrive",
+   "googleSheets"
+  ],
+  "blockers": [],
+  "created": "2026-10-16",
+  "error_path": false,
+  "function": "Engineering and DevOps",
+  "has_agent": false,
+  "id": 21127,
+  "name": "Diagnose RAG chunk strategies from Google Drive PDFs with Gemini and Google Sheets",
+  "node_count": 31,
+  "open_trigger_risk": "none",
+  "owner_role": "ML/AI platform engineering lead",
+  "process": "Benchmark RAG chunking strategies on Drive PDFs and email report",
+  "secrets": [],
+  "sensitivity": "internal",
+  "top_fix": "Move the Gemini API key out of the Set node into an n8n credential, and confirm the free-tier Gemini terms allow sending internal PDF content before running it on company documents.",
+  "url": "https://n8n.io/workflows/21127",
+  "verdict": "Ready with gaps"
+ },
+ {
+  "actions": [
+   "Append feedback rows to shared Google Sheet",
+   "Post negative-feedback alerts to Slack channel"
+  ],
+  "agent_needs_approval": false,
+  "agent_reason": "",
+  "agent_unattended": false,
+  "approval_steps": 0,
+  "apps": [
+   "googleSheets",
+   "httpRequest",
+   "slack"
+  ],
+  "blockers": [
+   "Open webhook trigger anyone can call"
+  ],
+  "created": "2026-10-16",
+  "error_path": false,
+  "function": "Customer support",
+  "has_agent": false,
+  "id": 21128,
+  "name": "Analyze customer feedback sentiment with OpenAI, Google Sheets, and Slack",
+  "node_count": 7,
+  "open_trigger_risk": "risky",
+  "owner_role": "Customer support operations lead",
+  "process": "Classify customer feedback sentiment, log it, alert on negatives",
+  "secrets": [],
+  "sensitivity": "customer personal data",
+  "top_fix": "Add authentication (shared secret header or signature check) to the feedback webhook so anyone on the internet cannot spend OpenAI credits, pollute the sheet, or spam the Slack channel.",
+  "url": "https://n8n.io/workflows/21128",
+  "verdict": "Fix first"
+ },
+ {
+  "actions": [
+   "Create documents via ShipPDF API (billable third-party call)",
+   "Upload generated PDF datasheets to Google Drive"
+  ],
+  "agent_needs_approval": false,
+  "agent_reason": "",
+  "agent_unattended": false,
+  "approval_steps": 0,
+  "apps": [
+   "googleDrive",
+   "googleSheets",
+   "httpRequest"
+  ],
+  "blockers": [],
+  "created": "2026-10-16",
+  "error_path": false,
+  "function": "Marketing and content",
+  "has_agent": false,
+  "id": 21129,
+  "name": "Generate product datasheet PDFs from Google Sheets with ShipPDF and Google Drive",
+  "node_count": 9,
+  "open_trigger_risk": "none",
+  "owner_role": "Product marketing operations manager",
+  "process": "Generate product datasheet PDFs from catalog rows and archive to Drive",
+  "secrets": [],
+  "sensitivity": "internal",
+  "top_fix": "Add a maximum retry count to the polling loop and replace the no-op failure placeholder with a real alert, so a stuck or failed render cannot loop forever or fail silently.",
+  "url": "https://n8n.io/workflows/21129",
+  "verdict": "Ready with gaps"
+ },
+ {
+  "actions": [],
+  "agent_needs_approval": false,
+  "agent_reason": "",
+  "agent_unattended": false,
+  "approval_steps": 0,
+  "apps": [
+   "devDeskApp"
+  ],
+  "blockers": [],
+  "created": "2026-10-16",
+  "error_path": false,
+  "function": "HR and recruiting",
+  "has_agent": false,
+  "id": 21130,
+  "name": "Generate Indian CTC offers and payroll breakdowns with DevDeskApp",
+  "node_count": 7,
+  "open_trigger_risk": "none",
+  "owner_role": "HR compensation and payroll operations lead",
+  "process": "Calculate Indian CTC payroll breakdown and build offer payload",
+  "secrets": [],
+  "sensitivity": "financial",
+  "top_fix": "Validate the third-party DevDeskApp community node's CTC calculation against your payroll policy and confirm whether it calls an external service, since that would send candidate salary data off-platform, before replacing the sample data with real hiring records.",
+  "url": "https://n8n.io/workflows/21130",
+  "verdict": "Ready with gaps"
+ },
+ {
+  "actions": [
+   "Send customer-facing email with personalized PDF attachment via Gmail"
+  ],
+  "agent_needs_approval": false,
+  "agent_reason": "",
+  "agent_unattended": false,
+  "approval_steps": 0,
+  "apps": [
+   "PDFco Api",
+   "gmail",
+   "googleSheets",
+   "httpRequest"
+  ],
+  "blockers": [],
+  "created": "2026-10-16",
+  "error_path": false,
+  "function": "Marketing and content",
+  "has_agent": false,
+  "id": 21131,
+  "name": "Send personalized campaign PDFs from Google Sheets with PDF.co and Gmail",
+  "node_count": 5,
+  "open_trigger_risk": "none",
+  "owner_role": "Marketing operations manager",
+  "process": "Generate personalized campaign PDFs from sheet rows and email them to customers",
+  "secrets": [],
+  "sensitivity": "customer personal data",
+  "top_fix": "Add a status/approval column check and email validation so only reviewed rows are sent, with an error path that records failures and marks rows as sent to prevent duplicate or mistaken customer emails.",
+  "url": "https://n8n.io/workflows/21131",
+  "verdict": "Ready with gaps"
+ },
+ {
+  "actions": [
+   "POST arbitrary payload to target endpoint",
+   "POST failed payloads to dead-letter queue webhook"
+  ],
+  "agent_needs_approval": false,
+  "agent_reason": "",
+  "agent_unattended": false,
+  "approval_steps": 0,
+  "apps": [
+   "httpRequest"
+  ],
+  "blockers": [
+   "Open webhook trigger anyone can call"
+  ],
+  "created": "2026-10-17",
+  "error_path": false,
+  "function": "Engineering and DevOps",
+  "has_agent": false,
+  "id": 21136,
+  "name": "Retry webhook deliveries with exponential backoff and a dead-letter queue webhook",
+  "node_count": 9,
+  "open_trigger_risk": "risky",
+  "owner_role": "Platform/integration engineering team",
+  "process": "Relay webhook payloads with retries and dead-letter queue fallback",
+  "secrets": [],
+  "sensitivity": "internal",
+  "top_fix": "Enable Header Auth (or HMAC signature verification) on the incoming Webhook so arbitrary internet callers cannot push payloads into the target system and trigger retry loops.",
+  "url": "https://n8n.io/workflows/21136",
+  "verdict": "Fix first"
+ },
+ {
+  "actions": [
+   "Send review request emails to clients",
+   "Update visit rows in Google Sheets (claim, sent, failed attempt status)",
+   "Write opt-out flags to client rows",
+   "Send alert emails to owner"
+  ],
+  "agent_needs_approval": false,
+  "agent_reason": "",
+  "agent_unattended": false,
+  "approval_steps": 0,
+  "apps": [
+   "emailSend",
+   "error",
+   "googleSheets"
+  ],
+  "blockers": [],
+  "created": "2026-10-17",
+  "error_path": true,
+  "function": "Marketing and content",
+  "has_agent": false,
+  "id": 21138,
+  "name": "Send post-visit Google review requests from Google Sheets via Gmail",
+  "node_count": 47,
+  "open_trigger_risk": "acceptable",
+  "owner_role": "Customer experience or marketing operations manager",
+  "process": "Email clients Google review requests after completed visits",
+  "secrets": [],
+  "sensitivity": "customer personal data",
+  "top_fix": "Move the visit data from a shared Google Sheet to a governed system, or at least restrict sheet access and rate-limit the public unsubscribe webhooks, since the sheet holds client contact data (and possibly visit details that count as health data at clinics), and the HMAC-signed opt-out endpoints are open to anyone.",
+  "url": "https://n8n.io/workflows/21138",
+  "verdict": "Ready to scale"
+ },
+ {
+  "actions": [
+   "Send digest email via SMTP to configured recipient"
+  ],
+  "agent_needs_approval": false,
+  "agent_reason": "",
+  "agent_unattended": false,
+  "approval_steps": 0,
+  "apps": [
+   "emailSend",
+   "httpRequest"
+  ],
+  "blockers": [],
+  "created": "2026-10-17",
+  "error_path": false,
+  "function": "Personal productivity",
+  "has_agent": false,
+  "id": 21140,
+  "name": "Send keyword-based Hacker News digests using Algolia and SMTP email",
+  "node_count": 9,
+  "open_trigger_risk": "none",
+  "owner_role": "Individual user or team lead who receives the digest",
+  "process": "Email daily digest of Hacker News stories matching keywords",
+  "secrets": [],
+  "sensitivity": "none",
+  "top_fix": "Add an error path or failure notification so a failing Algolia call or SMTP send does not silently stop the daily digest.",
+  "url": "https://n8n.io/workflows/21140",
+  "verdict": "Ready with gaps"
+ },
+ {
+  "actions": [
+   "Publish AI-generated video and captions publicly to TikTok, Instagram Reels and YouTube Shorts",
+   "Move source photo to the Animated Drive folder",
+   "Email failure details to the owner",
+   "Spend MiniMax Hailuo and Gemini API credits every run"
+  ],
+  "agent_needs_approval": false,
+  "agent_reason": "",
+  "agent_unattended": false,
+  "approval_steps": 0,
+  "apps": [
+   "gmail",
+   "googleDrive",
+   "googleSheets",
+   "postWire"
+  ],
+  "blockers": [],
+  "created": "2026-10-17",
+  "error_path": false,
+  "function": "Marketing and content",
+  "has_agent": false,
+  "id": 21141,
+  "name": "Create short social videos from Google Drive photos with Gemini and Hailuo",
+  "node_count": 17,
+  "open_trigger_risk": "none",
+  "owner_role": "Social media marketing manager",
+  "process": "Turn Drive photos into AI videos and auto-post to social platforms",
+  "secrets": [],
+  "sensitivity": "internal",
+  "top_fix": "Add a human approval step, such as a Slack or email approve link, before PostWire publishes AI-generated videos and captions to public brand accounts, and connect an error workflow so a failure in Gemini or Hailuo still alerts someone.",
+  "url": "https://n8n.io/workflows/21141",
+  "verdict": "Ready with gaps"
+ },
+ {
+  "actions": [
+   "Publish AI-generated posts with images to the public Facebook Page and Instagram via PostWire",
+   "Email failure alerts to the shop owner via Gmail"
+  ],
+  "agent_needs_approval": false,
+  "agent_reason": "",
+  "agent_unattended": false,
+  "approval_steps": 0,
+  "apps": [
+   "gmail",
+   "googleSheets",
+   "perplexity",
+   "postWire"
+  ],
+  "blockers": [],
+  "created": "2026-10-17",
+  "error_path": false,
+  "function": "Marketing and content",
+  "has_agent": false,
+  "id": 21142,
+  "name": "Post weekday car care tips to Facebook and Instagram with Perplexity and GPT Image",
+  "node_count": 14,
+  "open_trigger_risk": "none",
+  "owner_role": "Marketing / social media manager",
+  "process": "Research, illustrate and publish daily car care social posts",
+  "secrets": [],
+  "sensitivity": "internal",
+  "top_fix": "Add a human approval step (e.g., send the draft caption and image for sign-off) before PostWire publishes AI-researched content to public brand accounts, so inaccurate or off-brand tips are not posted automatically.",
+  "url": "https://n8n.io/workflows/21142",
+  "verdict": "Ready with gaps"
+ },
+ {
+  "actions": [
+   "Append invoice rows to the Invoices sheet",
+   "Append line-item rows to the Line items sheet",
+   "Move invoice files to Processed or Needs review Drive folders"
+  ],
+  "agent_needs_approval": false,
+  "agent_reason": "",
+  "agent_unattended": false,
+  "approval_steps": 0,
+  "apps": [
+   "googleDrive",
+   "googleSheets"
+  ],
+  "blockers": [],
+  "created": "2026-10-17",
+  "error_path": false,
+  "function": "Finance and accounting",
+  "has_agent": false,
+  "id": 21146,
+  "name": "Extract Gulf tax invoices from Google Drive to Google Sheets with Gemini",
+  "node_count": 11,
+  "open_trigger_risk": "none",
+  "owner_role": "Accounts payable lead",
+  "process": "Extract Gulf tax invoice data from Drive files into Sheets",
+  "secrets": [],
+  "sensitivity": "financial",
+  "top_fix": "Add an error path so files that fail download, Gemini extraction or JSON parsing go to the Needs review folder and alert AP, instead of sitting silently in the inbox, and write flagged invoices to the sheet with a review status so unvalidated rows are not treated as final.",
+  "url": "https://n8n.io/workflows/21146",
+  "verdict": "Ready with gaps"
+ },
+ {
+  "actions": [
+   "Deactivate workflows on the n8n instance via API",
+   "Post report to Slack channel"
+  ],
+  "agent_needs_approval": false,
+  "agent_reason": "",
+  "agent_unattended": false,
+  "approval_steps": 0,
+  "apps": [
+   "n8n",
+   "slack"
+  ],
+  "blockers": [],
+  "created": "2026-10-17",
+  "error_path": false,
+  "function": "Engineering and DevOps",
+  "has_agent": false,
+  "id": 21148,
+  "name": "Unpublish staged timed workflows via the n8n API and report to Slack",
+  "node_count": 8,
+  "open_trigger_risk": "none",
+  "owner_role": "Automation platform / n8n admin team",
+  "process": "Nightly deactivate untagged scheduled workflows on staging n8n, report to Slack",
+  "secrets": [],
+  "sensitivity": "internal",
+  "top_fix": "Add an error path plus a guard that verifies the API credential targets the staging instance and caps how many workflows can be deactivated per run, so a misconfigured URL or tag can't mass-unpublish production workflows.",
+  "url": "https://n8n.io/workflows/21148",
+  "verdict": "Ready with gaps"
+ },
+ {
+  "actions": [
+   "Upload sales report PDF to Slack channel",
+   "Post no-sales notice to Slack",
+   "Post PDF failure alert to Slack",
+   "Archive PDF in Google Drive folder"
+  ],
+  "agent_needs_approval": false,
+  "agent_reason": "",
+  "agent_unattended": false,
+  "approval_steps": 0,
+  "apps": [
+   "googleDrive",
+   "googleSheets",
+   "mintPdf",
+   "slack"
+  ],
+  "blockers": [],
+  "created": "2026-10-17",
+  "error_path": false,
+  "function": "Data and reporting",
+  "has_agent": false,
+  "id": 21151,
+  "name": "Send weekly sales PDF reports from Google Sheets to Slack with Claude and MintPDF",
+  "node_count": 14,
+  "open_trigger_risk": "none",
+  "owner_role": "Sales operations / revenue analytics lead",
+  "process": "Generate weekly sales PDF summary and share via Slack and Drive",
+  "secrets": [],
+  "sensitivity": "financial",
+  "top_fix": "Add an error workflow or failure path for the Sheets, Claude and Slack steps so a silent Monday failure is noticed, and restrict the Slack channel and Drive folder to the intended sales audience since revenue and customer data are shared.",
+  "url": "https://n8n.io/workflows/21151",
+  "verdict": "Ready with gaps"
+ },
+ {
+  "actions": [
+   "SMS to caller with booking link",
+   "SMS alert to owner",
+   "Forward inbound SMS replies to owner",
+   "Update opt-out list from STOP/START keywords"
+  ],
+  "agent_needs_approval": false,
+  "agent_reason": "",
+  "agent_unattended": false,
+  "approval_steps": 0,
+  "apps": [
+   "twilio"
+  ],
+  "blockers": [
+   "Open webhook trigger anyone can call"
+  ],
+  "created": "2026-10-17",
+  "error_path": false,
+  "function": "Customer support",
+  "has_agent": false,
+  "id": 21153,
+  "name": "Text back missed calls and alert the owner with Twilio SMS",
+  "node_count": 13,
+  "open_trigger_risk": "risky",
+  "owner_role": "Customer contact center or front-office operations manager",
+  "process": "Auto-text missed callers, alert owner, forward replies, honor opt-outs",
+  "secrets": [],
+  "sensitivity": "customer personal data",
+  "top_fix": "Validate the X-Twilio-Signature header on both webhooks so forged requests cannot make the workflow send paid SMS to arbitrary numbers or flip opt-out status.",
+  "url": "https://n8n.io/workflows/21153",
+  "verdict": "Fix first"
+ },
+ {
+  "actions": [
+   "Request reviewers on GitHub pull requests",
+   "Send Slack direct messages to reviewers",
+   "Update reviewer last-assigned timestamps in Supabase"
+  ],
+  "agent_needs_approval": false,
+  "agent_reason": "",
+  "agent_unattended": false,
+  "approval_steps": 0,
+  "apps": [
+   "httpRequest",
+   "slack",
+   "supabase"
+  ],
+  "blockers": [
+   "Open webhook trigger anyone can call"
+  ],
+  "created": "2026-10-17",
+  "error_path": false,
+  "function": "Engineering and DevOps",
+  "has_agent": false,
+  "id": 21154,
+  "name": "Assign GitHub PR reviewers by file ownership with Supabase and Slack",
+  "node_count": 13,
+  "open_trigger_risk": "risky",
+  "owner_role": "Developer productivity / platform engineering lead",
+  "process": "Auto-assign GitHub PR reviewers by file ownership and notify via Slack",
+  "secrets": [],
+  "sensitivity": "credentials",
+  "top_fix": "Verify GitHub's X-Hub-Signature-256 HMAC on the webhook before processing, so forged requests cannot spam reviewers on Slack, request GitHub reviews or skew the Supabase rotation. Also move the GitHub token out of the Set node into an n8n credential.",
+  "url": "https://n8n.io/workflows/21154",
+  "verdict": "Fix first"
+ },
+ {
+  "actions": [
+   "Paid Apify scraper run (pay per result)",
+   "Upsert creator leads with emails into shared Google Sheet"
+  ],
+  "agent_needs_approval": false,
+  "agent_reason": "",
+  "agent_unattended": false,
+  "approval_steps": 0,
+  "apps": [
+   "googleSheets",
+   "httpRequest"
+  ],
+  "blockers": [],
+  "created": "2026-10-17",
+  "error_path": false,
+  "function": "Marketing and content",
+  "has_agent": false,
+  "id": 21156,
+  "name": "Find TikTok creator leads with Apify and save them to Google Sheets",
+  "node_count": 5,
+  "open_trigger_risk": "none",
+  "owner_role": "Influencer marketing manager",
+  "process": "Scrape TikTok creator profiles and save contact leads to a sheet",
+  "secrets": [],
+  "sensitivity": "customer personal data",
+  "top_fix": "Get a privacy and legal review of scraping and storing creators' personal emails, and restrict and set a retention policy on the lead sheet; also cap Apify spend with a max-results limit and add an error path.",
+  "url": "https://n8n.io/workflows/21156",
+  "verdict": "Ready with gaps"
+ }
+]
