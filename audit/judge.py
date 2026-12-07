@@ -175,6 +175,7 @@ def describe(rec: dict, chk: dict, max_nodes: int = 70) -> str:
             "public_triggers",
             "error_path",
             "has_agent",
+            "has_model_step",
             "agent_tools",
             "approval_steps",
             "agent_unattended_actions",
