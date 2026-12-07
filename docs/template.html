@@ -37,8 +37,9 @@
 button.tile{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:12px 14px;border:1px solid var(--rule);border-radius:12px;background:var(--paper);color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .2s var(--ease)}
 button.tile:hover{border-color:var(--ink);transform:translateY(-2px)}
 button.tile[aria-expanded=true]{border-color:var(--ink);box-shadow:0 0 0 1.5px var(--ink)}
-.tile .name{font:300 18px/1.2 var(--serif);min-height:2.4em}
-.tile .mini{display:flex;gap:2px;height:8px}
+.tile .name{font:300 18px/1.2 var(--serif)}
+.tile .mini{display:flex;gap:2px;height:8px;margin-top:auto}
+.tile .name+.nums{margin-top:auto}
 .tile .mini i{display:block;border-radius:2px;min-width:2px}
 .tile .nums{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13px;color:var(--ink-2)}
 .tile .nums b{font:300 20px/1 var(--serif);color:var(--ink);margin-right:4px;font-variant-numeric:tabular-nums}

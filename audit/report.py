@@ -71,6 +71,10 @@ def build(out: Path, data: Path = Path("data/templates.jsonl.gz")) -> dict:
                 "error_path": c["error_path"],
                 "has_agent": c["has_agent"],
                 "has_model_step": c["has_model_step"],
+                # Code finds model nodes and calls to known model APIs; Claude also finds model
+                # calls hidden in Code nodes or sent to other AI endpoints.
+                "ai_step": c["has_model_step"]
+                or bool((j.get("ai_review") or {}).get("applies")),
                 "ai_unattended": bool(
                     (j.get("ai_review") or {}).get("acts_without_approval")
                 ),
@@ -90,7 +94,7 @@ def build(out: Path, data: Path = Path("data/templates.jsonl.gz")) -> dict:
 
     n = len(rows)
     agents = [r for r in rows if r["has_agent"]]
-    ai = [r for r in rows if r["has_model_step"]]
+    ai = [r for r in rows if r["ai_step"]]
     ai_act = [r for r in ai if r["ai_unattended"] and r["ai_needs_approval"]]
     agent_act = [r for r in agents if r["ai_unattended"] and r["ai_needs_approval"]]
     v = Counter(r["verdict"] for r in rows)

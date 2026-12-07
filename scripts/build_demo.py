@@ -43,12 +43,14 @@ def library() -> dict:
         ]
         groups.append({"name": fn, **g, "examples": ex})
     fix = s["verdicts"]["Fix first"]
-    top = max(s["blockers"].items(), key=lambda kv: kv[1])
+    opened = s["open_trigger_risky"]
+    ai_act = s["blockers"].get("AI output acts with no human approval step", 0)
     return {
         "summary": s,
         "caption": f"The {n:,} newest free templates in n8n's public library, published {s['created_from']} to {s['created_to']}.",
         "headline": f"{fix} of {n:,} would need a fix before a team leans on them",
-        "takeaway": f"The most common blocker: <b>{top[0].lower()}</b> ({top[1]} workflows). "
+        "takeaway": f"The most common blockers: <b>a webhook, form or chat trigger anyone can call</b> ({opened} workflows) "
+        f"and <b>AI output that acts with no approval step</b> ({ai_act}). "
         f"{s['no_error_path']} of {n:,} have no error branch or error trigger of their own.",
         "groups": groups,
         "hint": "Each tile is one business function. Its bar shows the split of verdicts.",
@@ -90,7 +92,7 @@ def live() -> dict:
         "caption": f"A self-hosted n8n with {len(rows)} public templates imported as a team's estate, read through the n8n API.",
         "headline": f"{fix} of {len(rows)} need a fix first",
         "takeaway": "Code checks only, no model calls, the same checks the weekly digest runs inside n8n. "
-        f"{e['summary']['executions_read']} runs read from the executions API.",
+        f"Run history comes from the executions API ({sum(r['runs'] for r in rows)} manual runs so far, both stopped at a step with no working credential).",
         "rows": rows,
         "hint": "Each tile is one workflow on the instance.",
     }
@@ -112,7 +114,7 @@ def funnel(s: dict) -> tuple[str, str]:
             "a send-and-wait, form or wait-for-webhook step",
         ),
     ]
-    W, x0, bw, rh = 720, 0, 420, 58
+    W, x0, bw, rh = 760, 0, 330, 58
     out = [
         f'<svg viewBox="0 0 {W} {rh * len(steps)}" role="img" aria-label="Funnel from workflows read to AI steps that act with no person">'
     ]

@@ -2,9 +2,9 @@
   "agent_acts_needing_approval": 57,
   "agent_acts_needing_approval_pct_of_agents": 37.7,
   "agents_with_any_approval_step": 38,
-  "ai_acts_needing_approval": 119,
-  "ai_acts_needing_approval_pct_of_ai": 23.0,
-  "ai_with_any_approval_step": 138,
+  "ai_acts_needing_approval": 128,
+  "ai_acts_needing_approval_pct_of_ai": 22.3,
+  "ai_with_any_approval_step": 147,
   "blockers": {
     "AI output acts with no human approval step": 128,
     "Key typed into a node instead of the credential store": 19,
@@ -106,6 +106,6 @@
     "Ready with gaps": 408
   },
   "with_agent": 151,
-  "with_model_step": 518,
+  "with_model_step": 573,
   "workflows": 1000
 }
