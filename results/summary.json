@@ -93,7 +93,7 @@
   "mean_nodes": 24.6,
   "median_nodes": 21,
   "no_error_path": 669,
-  "open_trigger_risky": 309,
+  "open_trigger_risky": 308,
   "sensitive": 512,
   "verdict_pct": {
     "Fix first": 38.2,

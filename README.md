@@ -14,8 +14,8 @@ Demo page: https://pranavgudise.dev/workflow-estate-audit/
 | Ready with gaps | 408 | no blocker, but no error branch or error trigger in the workflow |
 | Ready to scale | 210 | no blocker and an error path |
 
-- 573 workflows call a model. In 128 of them the model's output goes on to send, update or pay with no person in between, where Claude judged a person should look first. 147 have any approval step.
-- 309 have a webhook, form or chat trigger that anyone can call and Claude rates risky. 19 have a key typed into a node.
+- 573 workflows call a model. In 128 of them the model's output goes on to send, update or pay with no approval step, where Claude judged a person should look first. 147 have any approval step.
+- 308 have a webhook, form or chat trigger that anyone can call and Claude rates risky. 19 have a key typed into a node.
 - Error handling is often set per instance, which a template does not carry, so "no error path" counts only handling built into the workflow.
 
 **Live instance.** 12 of those templates imported into a self-hosted n8n 2.50.8 and read through the n8n public API: 7 fix first, 2 ready with gaps, 3 ready to scale.

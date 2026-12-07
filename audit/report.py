@@ -121,7 +121,10 @@ def build(out: Path, data: Path = Path("data/templates.jsonl.gz")) -> dict:
         "agent_acts_needing_approval": len(agent_act),
         "agent_acts_needing_approval_pct_of_agents": pct(len(agent_act), len(agents)),
         "agents_with_any_approval_step": sum(r["approval_steps"] > 0 for r in agents),
-        "open_trigger_risky": sum(r["open_trigger_risk"] == "risky" for r in rows),
+        # Counted only where code also found an open trigger, so it matches the blocker rule.
+        "open_trigger_risky": sum(
+            any(b.startswith("Open ") for b in r["blockers"]) for r in rows
+        ),
         "keys_in_params": sum(bool(r["secrets"]) for r in rows),
         "sensitive": sum(
             r["sensitivity"]

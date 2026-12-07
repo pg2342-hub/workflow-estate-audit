@@ -102,7 +102,11 @@ def funnel(s: dict) -> tuple[str, str]:
     n = s["workflows"]
     steps = [
         (n, "Workflows read", ""),
-        (s["with_model_step"], "Call a model", "an AI agent, chain or model API call"),
+        (
+            s["with_model_step"],
+            "Call a model",
+            "including calls Claude found inside Code nodes",
+        ),
         (
             s["ai_acts_needing_approval"],
             "Act on model output with no person",
