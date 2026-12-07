@@ -10,7 +10,7 @@ jobs:
           python-version: "3.12"
       - run: pip install pytest ruff
       - run: ruff check audit tests scripts
-      - run: pytest -q
+      - run: python -m pytest -q
       - name: checks are reproducible
         run: |
           python -m audit check --out /tmp/checks.jsonl
