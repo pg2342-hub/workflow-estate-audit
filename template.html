@@ -105,7 +105,7 @@ button.tile[aria-expanded=true]{border-color:var(--ink);box-shadow:0 0 0 1.5px v
 <main>
 <div class="head">
 <h1>Workflow estate audit</h1>
-<p class="lead">Teams that adopt n8n end up with dozens or hundreds of workflows, built by different people, and nobody can say which ones are safe to lean on. This tool reads every workflow in an instance (or a template library) and sorts each one into fix first, ready with gaps, or ready to scale, with the fix that matters most. It runs as a Python command and as an n8n workflow that posts the same check every Monday.</p>
+<p class="lead">Teams that adopt n8n end up with dozens or hundreds of workflows, built by different people, and it gets hard to say which ones are safe to lean on. This tool reads every workflow in an instance (or a template library) and sorts each one into fix first, ready with gaps, or ready to scale, with the fix that matters most. It runs as a Python command and as an n8n workflow that posts the same check every Monday.</p>
 </div>
 
 <section class="board" id="board" aria-labelledby="verdict-h">
@@ -135,17 +135,17 @@ button.tile[aria-expanded=true]{border-color:var(--ink);box-shadow:0 0 0 1.5px v
 <p class="note" id="score-note"></p>
 
 <h2 id="digest">The weekly digest, running inside n8n</h2>
-<p class="point">The same checks, ported to a Code node, run as an n8n workflow: it reads every workflow on its own instance through the n8n API every Monday at 8 AM and posts the list to Slack. Below is the workflow and the digest it wrote on a self-hosted n8n loaded with 12 public templates.</p>
+<p class="point">The same checks, ported to a Code node, run as an n8n workflow: it reads every workflow on its own instance through the n8n API every Monday at 8 AM and is built to post the list to Slack once a channel is connected. Below is the workflow and the digest it wrote in a manual run on a self-hosted n8n loaded with 12 public templates.</p>
 <figure class="shot"><img src="img/digest_canvas.png" alt="The Weekly estate digest workflow in the n8n editor: a Monday 8 AM schedule and a Run now trigger feed Read every workflow, then Check each workflow, then Post the digest to Slack, with an error trigger." width="1440" height="860" loading="lazy"><figcaption>Weekly estate digest in n8n 2.50.8. The Slack step is switched off until a channel is connected.</figcaption></figure>
 <details open><summary>The digest it posted</summary><div class="digest" id="digest-text"></div></details>
 
 <h2 id="rules">How a verdict is decided</h2>
 <div class="scroll"><table><thead><tr><th>Verdict</th><th>Rule</th></tr></thead><tbody>
 <tr><td><span class="badge no-go">FIX FIRST</span></td><td>Any blocker: an open webhook, form or chat trigger anyone can call (Claude rates the risk in the library; code flags any unauthenticated trigger in the live run), a key typed into a node instead of the credential store, or AI output that takes an action needing approval with no approval step.</td></tr>
-<tr><td><span class="badge gaps">WITH GAPS</span></td><td>No blocker, but no error branch or error trigger in the workflow, so a failure stops quietly.</td></tr>
+<tr><td><span class="badge gaps">WITH GAPS</span></td><td>No blocker, but no error branch or error trigger in the workflow, so a failure can stop quietly unless the instance has an error workflow set.</td></tr>
 <tr><td><span class="badge go">READY</span></td><td>No blocker and an error path.</td></tr>
 </tbody></table></div>
-<p class="note">Code checks run first and are exact. Claude reads only what code cannot judge: what the workflow is for, how sensitive its data is, whether an open trigger is a real risk, and whether an AI step's action should wait for a person. The verdict rules are in audit/report.py and audit/live.py.</p>
+<p class="note">Code checks run first and are deterministic. Claude reads only what code cannot judge: what the workflow is for, how sensitive its data is, whether an open trigger is a real risk, and whether an AI step's action should wait for a person. The verdict rules are in audit/report.py and audit/live.py. The live run uses code checks only, so a verdict there can be milder than the same template gets in the library, where Claude also judges the AI steps.</p>
 </div>
 
 <aside class="side" aria-label="About this build">
