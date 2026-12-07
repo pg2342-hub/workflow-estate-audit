@@ -1,0 +1,171 @@
+{
+  "name": "Weekly estate digest",
+  "nodes": [
+    {
+      "id": "a1",
+      "name": "Every Monday 8 AM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a2",
+      "name": "Run now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "a3",
+      "name": "Read every workflow",
+      "type": "n8n-nodes-base.n8n",
+      "typeVersion": 1,
+      "position": [
+        260,
+        100
+      ],
+      "parameters": {
+        "resource": "workflow",
+        "operation": "getAll",
+        "returnAll": true,
+        "filters": {},
+        "requestOptions": {}
+      },
+      "credentials": {
+        "n8nApi": {
+          "id": "CRED_ID",
+          "name": "This instance"
+        }
+      }
+    },
+    {
+      "id": "a4",
+      "name": "Check each workflow",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        100
+      ],
+      "parameters": {
+        "jsCode": "// Weekly estate digest: reads every workflow on this instance (from the n8n node before this one)\n// and lists what to fix before it scales. Same rules as the Python audit's code checks.\nconst PUBLIC = {\n  'n8n-nodes-base.webhook': 'Webhook',\n  'n8n-nodes-base.formTrigger': 'Form',\n  '@n8n/n8n-nodes-langchain.chatTrigger': 'Chat',\n};\nconst AGENT = ['@n8n/n8n-nodes-langchain.agent', '@n8n/n8n-nodes-langchain.agentTool'];\nconst AUTH = /^(authorization|token|bearer)$|api[-_ ]?key|apikey|access[-_ ]?token|auth[-_ ]?token|secret|password|private[-_ ]?key/i;\nconst WRITE = /^(send|create|update|delete|upsert|post|append|reply|publish|insert|executeQuery)/i;\nconst MSG = /slack|telegram|discord|twilio|gmail|emailSend|whatsapp|teams|smtp/i;\n\nfunction pairs(o, out = []) {\n  if (Array.isArray(o)) o.forEach((v) => pairs(v, out));\n  else if (o && typeof o === 'object') {\n    if (typeof o.name === 'string' && AUTH.test(o.name) && typeof o.value === 'string') out.push(o.value);\n    Object.values(o).forEach((v) => pairs(v, out));\n  }\n  return out;\n}\nconst isApproval = (n) =>\n  (n.parameters || {}).operation === 'sendAndWait' ||\n  (n.type === 'n8n-nodes-base.wait' && ['webhook', 'form'].includes((n.parameters || {}).resume)) ||\n  n.type === 'n8n-nodes-base.form';\nconst isWrite = (n) => {\n  const p = n.parameters || {};\n  if (n.type === 'n8n-nodes-base.httpRequest') return ['POST', 'PUT', 'PATCH', 'DELETE'].includes(String(p.method || 'GET').toUpperCase());\n  if (/Trigger$|\\.(set|if|code|merge|switch|wait|noOp|filter)$/.test(n.type) || n.type.startsWith('@n8n/')) return false;\n  return p.operation ? WRITE.test(p.operation) : MSG.test(n.type);\n};\n\nconst rows = [];\nfor (const item of $input.all()) {\n  const wf = item.json;\n  if (wf.name === $workflow.name) continue; // skip this digest\n  const nodes = (wf.nodes || []).filter((n) => n.type !== 'n8n-nodes-base.stickyNote' && !n.disabled);\n  const byName = Object.fromEntries(nodes.map((n) => [n.name, n]));\n  const findings = [];\n  for (const n of nodes) {\n    if (PUBLIC[n.type] && (n.parameters || {}).authentication in { undefined: 1, none: 1 }) {\n      if (n.type.endsWith('chatTrigger') && !(n.parameters || {}).public) continue;\n      findings.push(`${PUBLIC[n.type]} trigger \"${n.name}\" has no authentication`);\n    }\n    for (const v of pairs(n.parameters || {})) {\n      if (v && !v.startsWith('=') && !v.includes('{{')) findings.push(`Key typed into \"${n.name}\" instead of a credential`);\n    }\n  }\n  const errorPath = !!(wf.settings || {}).errorWorkflow || nodes.some((n) => n.type === 'n8n-nodes-base.errorTrigger' || n.onError === 'continueErrorOutput');\n  if (!errorPath) findings.push('No error workflow or error branch');\n  // Write actions reachable from an AI agent without an approval step in between.\n  const next = {};\n  for (const [src, outs] of Object.entries(wf.connections || {}))\n    for (const br of (outs.main || [])) for (const e of br || []) (next[src] = next[src] || []).push(e.node);\n  for (const a of nodes.filter((n) => AGENT.includes(n.type))) {\n    const seen = new Set();\n    const hits = [];\n    const q = [[a.name, false]];\n    while (q.length) {\n      const [cur, gated] = q.shift();\n      for (const nx of next[cur] || []) {\n        const n = byName[nx];\n        if (!n || seen.has(nx + gated)) continue;\n        seen.add(nx + gated);\n        const g = gated || isApproval(n);\n        if (isWrite(n) && !g && !hits.includes(nx)) hits.push(nx);\n        q.push([nx, g]);\n      }\n    }\n    if (hits.length)\n      findings.push(`AI agent \"${a.name}\" can trigger ${hits.length} action${hits.length > 1 ? 's' : ''} with no approval step (${hits.slice(0, 2).map((h) => `\"${h}\"`).join(', ')}${hits.length > 2 ? ', ...' : ''})`);\n  }\n  const blocking = findings.filter((f) => !f.startsWith('No error'));\n  rows.push({\n    name: wf.name,\n    active: !!wf.active,\n    verdict: blocking.length ? 'Fix first' : findings.length ? 'Ready with gaps' : 'Ready to scale',\n    findings: [...new Set(findings)],\n  });\n}\nconst order = { 'Fix first': 0, 'Ready with gaps': 1, 'Ready to scale': 2 };\nrows.sort((a, b) => order[a.verdict] - order[b.verdict] || a.name.localeCompare(b.name));\nconst count = (v) => rows.filter((r) => r.verdict === v).length;\nconst lines = [\n  `*Workflow estate, week of ${$now.toFormat('LLL d')}*`,\n  `${rows.length} workflows (${rows.filter((r) => r.active).length} active): ${count('Fix first')} fix first, ${count('Ready with gaps')} ready with gaps, ${count('Ready to scale')} ready to scale.`,\n  '',\n  ...rows.filter((r) => r.verdict !== 'Ready to scale').map((r) => `\u2022 ${r.verdict}: ${r.name}${r.active ? ' (active)' : ''}\\n    ${r.findings.join('; ')}`),\n];\nreturn [{ json: { digest: lines.join('\\n'), counts: { fix_first: count('Fix first'), gaps: count('Ready with gaps'), ready: count('Ready to scale') }, workflows: rows } }];\n"
+      }
+    },
+    {
+      "id": "a5",
+      "name": "Post the digest",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        780,
+        100
+      ],
+      "disabled": true,
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#automation-council",
+          "mode": "name"
+        },
+        "text": "={{ $json.digest }}",
+        "otherOptions": {}
+      }
+    },
+    {
+      "id": "a6",
+      "name": "Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -260
+      ],
+      "parameters": {
+        "width": 860,
+        "height": 220,
+        "content": "## Weekly estate digest\nReads every workflow on this instance through the n8n API and flags what to fix before it scales: public triggers with no auth, keys typed into nodes, no error path, and AI agents that can act with no approval step.\n\nSetup: add an n8n API credential for this instance, then connect Slack (or swap in email) and enable **Post the digest**."
+      }
+    },
+    {
+      "id": "a7",
+      "name": "On failure",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        420
+      ],
+      "parameters": {}
+    }
+  ],
+  "connections": {
+    "Every Monday 8 AM": {
+      "main": [
+        [
+          {
+            "node": "Read every workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run now": {
+      "main": [
+        [
+          {
+            "node": "Read every workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read every workflow": {
+      "main": [
+        [
+          {
+            "node": "Check each workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check each workflow": {
+      "main": [
+        [
+          {
+            "node": "Post the digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

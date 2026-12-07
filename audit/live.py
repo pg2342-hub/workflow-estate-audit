@@ -65,7 +65,12 @@ def live_rules(wf: dict, chk: dict, runs: Counter) -> list[str]:
 
 def run(base: str, out: Path) -> dict:
     key = os.environ["N8N_API_KEY"]
-    wfs = _all(base, "/api/v1/workflows", key)
+    # The digest workflow audits the instance it lives in; it leaves itself out, so this does too.
+    wfs = [
+        w
+        for w in _all(base, "/api/v1/workflows", key)
+        if w.get("name") != "Weekly estate digest"
+    ]
     execs = _all(base, "/api/v1/executions?includeData=false", key)
     by_wf: dict[str, Counter] = {}
     for e in execs:

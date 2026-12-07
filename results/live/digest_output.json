@@ -1,0 +1,104 @@
+{
+ "digest": "*Workflow estate, week of Dec 7*\n12 workflows (0 active): 7 fix first, 2 ready with gaps, 3 ready to scale.\n\n\u2022 Fix first: Answer repeat support emails from a knowledge base with Gmail, OpenAI and Slack\n    AI agent \"Classify The Support Question\" can trigger 8 actions with no approval step (\"Alert The Team Urgently\", \"Log No Reply Needed\", ...)\n\u2022 Fix first: Authorize hierarchical access requests with webhooks and WhatsApp alerts\n    Webhook trigger \"When Access Request Received\" has no authentication; No error workflow or error branch\n\u2022 Fix first: Manage PTO requests and approvals with Slack, Google Sheets and Calendar\n    Form trigger \"When an Employee Requests Time Off\" has no authentication; No error workflow or error branch\n\u2022 Fix first: Monitor cron jobs and triage failures with GPT-5, PagerDuty and Slack\n    AI agent \"Triage the Failure\" can trigger 3 actions with no approval step (\"Open PagerDuty Incident\", \"Post Failure Triage\", ...)\n\u2022 Fix first: Send approved AI support replies with Slack, OpenAI and EVIDE\n    Form trigger \"Customer request form\" has no authentication\n\u2022 Fix first: Triage GitHub Actions failures with Gemini, Google Sheets and Slack\n    Webhook trigger \"GitHub Workflow Run Webhook\" has no authentication; Key typed into \"Workflow Configuration\" instead of a credential; No error workflow or error branch\n\u2022 Fix first: Triage refund emails with Gmail, GPT-5-mini, Stripe, Sheets and Slack\n    AI agent \"Investigate Refund Request\" can trigger 5 actions with no approval step (\"Tell Customer It Is Being Reviewed\", \"Issue Refund in Stripe\", ...)\n\u2022 Ready with gaps: Offboard employees and reclaim SaaS licenses with Google Workspace, Slack and HubSpot\n    No error workflow or error branch\n\u2022 Ready with gaps: Triage Jira bug reports and request missing details with OpenAI\n    No error workflow or error branch",
+ "counts": {
+  "fix_first": 7,
+  "gaps": 2,
+  "ready": 3
+ },
+ "workflows": [
+  {
+   "name": "Answer repeat support emails from a knowledge base with Gmail, OpenAI and Slack",
+   "active": false,
+   "verdict": "Fix first",
+   "findings": [
+    "AI agent \"Classify The Support Question\" can trigger 8 actions with no approval step (\"Alert The Team Urgently\", \"Log No Reply Needed\", ...)"
+   ]
+  },
+  {
+   "name": "Authorize hierarchical access requests with webhooks and WhatsApp alerts",
+   "active": false,
+   "verdict": "Fix first",
+   "findings": [
+    "Webhook trigger \"When Access Request Received\" has no authentication",
+    "No error workflow or error branch"
+   ]
+  },
+  {
+   "name": "Manage PTO requests and approvals with Slack, Google Sheets and Calendar",
+   "active": false,
+   "verdict": "Fix first",
+   "findings": [
+    "Form trigger \"When an Employee Requests Time Off\" has no authentication",
+    "No error workflow or error branch"
+   ]
+  },
+  {
+   "name": "Monitor cron jobs and triage failures with GPT-5, PagerDuty and Slack",
+   "active": false,
+   "verdict": "Fix first",
+   "findings": [
+    "AI agent \"Triage the Failure\" can trigger 3 actions with no approval step (\"Open PagerDuty Incident\", \"Post Failure Triage\", ...)"
+   ]
+  },
+  {
+   "name": "Send approved AI support replies with Slack, OpenAI and EVIDE",
+   "active": false,
+   "verdict": "Fix first",
+   "findings": [
+    "Form trigger \"Customer request form\" has no authentication"
+   ]
+  },
+  {
+   "name": "Triage GitHub Actions failures with Gemini, Google Sheets and Slack",
+   "active": false,
+   "verdict": "Fix first",
+   "findings": [
+    "Webhook trigger \"GitHub Workflow Run Webhook\" has no authentication",
+    "Key typed into \"Workflow Configuration\" instead of a credential",
+    "No error workflow or error branch"
+   ]
+  },
+  {
+   "name": "Triage refund emails with Gmail, GPT-5-mini, Stripe, Sheets and Slack",
+   "active": false,
+   "verdict": "Fix first",
+   "findings": [
+    "AI agent \"Investigate Refund Request\" can trigger 5 actions with no approval step (\"Tell Customer It Is Being Reviewed\", \"Issue Refund in Stripe\", ...)"
+   ]
+  },
+  {
+   "name": "Offboard employees and reclaim SaaS licenses with Google Workspace, Slack and HubSpot",
+   "active": false,
+   "verdict": "Ready with gaps",
+   "findings": [
+    "No error workflow or error branch"
+   ]
+  },
+  {
+   "name": "Triage Jira bug reports and request missing details with OpenAI",
+   "active": false,
+   "verdict": "Ready with gaps",
+   "findings": [
+    "No error workflow or error branch"
+   ]
+  },
+  {
+   "name": "Back up n8n workflows to GitHub with change detection and email alerts",
+   "active": false,
+   "verdict": "Ready to scale",
+   "findings": []
+  },
+  {
+   "name": "Monitor silent n8n workflow failures with Slack, email and Google Sheets",
+   "active": false,
+   "verdict": "Ready to scale",
+   "findings": []
+  },
+  {
+   "name": "Triage GitHub Dependabot and secret scanning alerts with email digests",
+   "active": false,
+   "verdict": "Ready to scale",
+   "findings": []
+  }
+ ]
+}

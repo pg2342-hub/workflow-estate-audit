@@ -1,0 +1,239 @@
+{
+ "summary": {
+  "active": 0,
+  "executions_read": 4,
+  "instance": "http://127.0.0.1:5678",
+  "verdicts": {
+   "Fix first": 7,
+   "Ready to scale": 3,
+   "Ready with gaps": 2
+  },
+  "workflows": 12
+ },
+ "workflows": [
+  {
+   "active": false,
+   "apps": [
+    "emailSend",
+    "error",
+    "github",
+    "n8n"
+   ],
+   "executions": {
+    "error": 1
+   },
+   "findings": [],
+   "has_agent": false,
+   "id": "1N6VXLNreM93FeL1",
+   "name": "Back up n8n workflows to GitHub with change detection and email alerts",
+   "tags": [],
+   "updated": "2026-12-07",
+   "verdict": "Ready to scale"
+  },
+  {
+   "active": false,
+   "apps": [
+    "httpRequest"
+   ],
+   "executions": {},
+   "findings": [
+    "No error workflow or error branch"
+   ],
+   "has_agent": false,
+   "id": "7CjjArGfXuCZ7itv",
+   "name": "Triage Jira bug reports and request missing details with OpenAI",
+   "tags": [],
+   "updated": "2026-12-07",
+   "verdict": "Ready with gaps"
+  },
+  {
+   "active": false,
+   "apps": [
+    "emailSend",
+    "httpRequest",
+    "slack"
+   ],
+   "executions": {},
+   "findings": [
+    "Public trigger with no authentication"
+   ],
+   "has_agent": true,
+   "id": "I2GZDJRQmBMhBRgW",
+   "name": "Send approved AI support replies with Slack, OpenAI and EVIDE",
+   "tags": [],
+   "updated": "2026-12-07",
+   "verdict": "Fix first"
+  },
+  {
+   "active": false,
+   "apps": [
+    "emailSend",
+    "error",
+    "httpRequest"
+   ],
+   "executions": {},
+   "findings": [],
+   "has_agent": false,
+   "id": "OkKI3HVNHd9QXRWx",
+   "name": "Triage GitHub Dependabot and secret scanning alerts with email digests",
+   "tags": [],
+   "updated": "2026-12-07",
+   "verdict": "Ready to scale"
+  },
+  {
+   "active": false,
+   "apps": [
+    "emailSend",
+    "googleSheets",
+    "httpRequest"
+   ],
+   "executions": {
+    "error": 1
+   },
+   "findings": [],
+   "has_agent": false,
+   "id": "VC3Zc0FXE4PeJego",
+   "name": "Monitor silent n8n workflow failures with Slack, email and Google Sheets",
+   "tags": [],
+   "updated": "2026-12-07",
+   "verdict": "Ready to scale"
+  },
+  {
+   "active": false,
+   "apps": [
+    "httpRequest",
+    "postgres",
+    "redis",
+    "slack"
+   ],
+   "executions": {},
+   "findings": [
+    "No error workflow or error branch"
+   ],
+   "has_agent": false,
+   "id": "XoZzeMQyDuMk3cqK",
+   "name": "Offboard employees and reclaim SaaS licenses with Google Workspace, Slack and HubSpot",
+   "tags": [],
+   "updated": "2026-12-07",
+   "verdict": "Ready with gaps"
+  },
+  {
+   "active": false,
+   "apps": [
+    "gmail",
+    "googleCalendar",
+    "googleSheets",
+    "slack"
+   ],
+   "executions": {},
+   "findings": [
+    "Public trigger with no authentication",
+    "No error workflow or error branch"
+   ],
+   "has_agent": false,
+   "id": "c67lRZepihlMiSDt",
+   "name": "Manage PTO requests and approvals with Slack, Google Sheets and Calendar",
+   "tags": [],
+   "updated": "2026-12-07",
+   "verdict": "Fix first"
+  },
+  {
+   "active": false,
+   "apps": [
+    "error",
+    "gmail",
+    "googleSheets",
+    "httpRequest",
+    "slack",
+    "stripe"
+   ],
+   "executions": {},
+   "findings": [
+    "AI agent can act with no approval step: Issue Refund in Stripe, Log Refund Decision, Post Decision to Refund Feed, Reply to Customer, Tell Customer It Is Being Reviewed"
+   ],
+   "has_agent": true,
+   "id": "ekQnnUdxyccJNobS",
+   "name": "Triage refund emails with Gmail, GPT-5-mini, Stripe, Sheets and Slack",
+   "tags": [],
+   "updated": "2026-12-07",
+   "verdict": "Fix first"
+  },
+  {
+   "active": false,
+   "apps": [
+    "gmail",
+    "googleSheets",
+    "httpRequest",
+    "slack"
+   ],
+   "executions": {},
+   "findings": [
+    "Public trigger with no authentication",
+    "Key typed into a node instead of the credential store",
+    "No error workflow or error branch"
+   ],
+   "has_agent": false,
+   "id": "paLunVFiPg2iboMS",
+   "name": "Triage GitHub Actions failures with Gemini, Google Sheets and Slack",
+   "tags": [],
+   "updated": "2026-12-07",
+   "verdict": "Fix first"
+  },
+  {
+   "active": false,
+   "apps": [
+    "httpRequest",
+    "whatsApp"
+   ],
+   "executions": {},
+   "findings": [
+    "Public trigger with no authentication",
+    "No error workflow or error branch"
+   ],
+   "has_agent": false,
+   "id": "r3Yuh5r2DR5sNAwb",
+   "name": "Authorize hierarchical access requests with webhooks and WhatsApp alerts",
+   "tags": [],
+   "updated": "2026-12-07",
+   "verdict": "Fix first"
+  },
+  {
+   "active": false,
+   "apps": [
+    "dataTable",
+    "gmail",
+    "slack"
+   ],
+   "executions": {},
+   "findings": [
+    "AI agent can act with no approval step: Alert The Team Urgently, Draft The Reply From The Knowledge Base, Escalate To The Team, Log No Reply Needed, Log The Answered Thread, Log The Escalation, Log The Urgent Alert, Send The Approved Reply"
+   ],
+   "has_agent": true,
+   "id": "ypK6IBeX990xpfpk",
+   "name": "Answer repeat support emails from a knowledge base with Gmail, OpenAI and Slack",
+   "tags": [],
+   "updated": "2026-12-07",
+   "verdict": "Fix first"
+  },
+  {
+   "active": false,
+   "apps": [
+    "dataTable",
+    "error",
+    "gmail",
+    "httpRequest",
+    "slack"
+   ],
+   "executions": {},
+   "findings": [
+    "AI agent can act with no approval step: Email the Job Owner, Open PagerDuty Incident, Post Failure Triage"
+   ],
+   "has_agent": true,
+   "id": "zm9UhN7OlNn1aEPE",
+   "name": "Monitor cron jobs and triage failures with GPT-5, PagerDuty and Slack",
+   "tags": [],
+   "updated": "2026-12-07",
+   "verdict": "Fix first"
+  }
+ ]
+}
