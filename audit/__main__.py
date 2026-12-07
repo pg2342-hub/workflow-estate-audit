@@ -20,9 +20,16 @@ def main() -> None:
     j.add_argument("--checks", type=Path, default=Path("results/checks.jsonl"))
     j.add_argument("--out", type=Path, default=Path("results/judgments.jsonl"))
     j.add_argument("--only", type=Path, help="file of ids to (re)judge")
-    r = sub.add_parser("report", help="combine checks and judgments into the estate report")
+    j.add_argument(
+        "--limit", type=int, default=0, help="judge at most this many new workflows"
+    )
+    r = sub.add_parser(
+        "report", help="combine checks and judgments into the estate report"
+    )
     r.add_argument("--out", type=Path, default=Path("results"))
-    lv = sub.add_parser("live", help="audit a running n8n instance through its public API")
+    lv = sub.add_parser(
+        "live", help="audit a running n8n instance through its public API"
+    )
     lv.add_argument("--base", default="http://localhost:5678")
     lv.add_argument("--out", type=Path, default=Path("results/live"))
     a = ap.parse_args()
@@ -38,7 +45,7 @@ def main() -> None:
     elif a.cmd == "judge":
         from audit.judge import run_batch
 
-        run_batch(a.data, a.checks, a.out, a.only)
+        run_batch(a.data, a.checks, a.out, a.only, a.limit)
     elif a.cmd == "report":
         from audit.report import build
 

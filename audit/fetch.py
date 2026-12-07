@@ -20,7 +20,9 @@ UA = {"User-Agent": "workflow-estate-audit/0.1 (public research)"}
 def _get(url: str, tries: int = 4) -> dict:
     for i in range(tries):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+            with urllib.request.urlopen(
+                urllib.request.Request(url, headers=UA), timeout=60
+            ) as r:
                 return json.loads(r.read())
         except Exception:
             if i == tries - 1:

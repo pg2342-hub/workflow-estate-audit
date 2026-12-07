@@ -17,32 +17,101 @@ PUBLIC_TRIGGERS = {
     "n8n-nodes-base.formTrigger": "Form",
     "@n8n/n8n-nodes-langchain.chatTrigger": "Chat",
 }
-AGENT_TYPES = {
-    "@n8n/n8n-nodes-langchain.agent",
-    "@n8n/n8n-nodes-langchain.agentTool",
-    "@n8n/n8n-nodes-langchain.openAi",  # assistant mode can call tools
-}
+AGENT_TYPES = {"@n8n/n8n-nodes-langchain.agent", "@n8n/n8n-nodes-langchain.agentTool"}
+
+
+def is_agent(node: dict) -> bool:
+    """An AI agent node: the LangChain agent, or the OpenAI node run as an assistant (it can call tools)."""
+    t = node.get("type", "")
+    if t in AGENT_TYPES:
+        return True
+    return (
+        t == "@n8n/n8n-nodes-langchain.openAi"
+        and (node.get("parameters") or {}).get("resource") == "assistant"
+    )
+
+
 WRITE_OPS = {
-    "send", "sendandwait", "create", "update", "delete", "upsert", "post", "append",
-    "appendorupdate", "reply", "publish", "insert", "executequery", "add", "remove",
-    "move", "patch", "put", "share", "invite", "copy", "submit", "charge", "refund",
-    "transfer", "createorupdate", "sendmessage", "sendemail", "write", "upload",
-    "deletefile", "clear", "edit", "approve", "close", "merge",
+    "send",
+    "sendandwait",
+    "create",
+    "update",
+    "delete",
+    "upsert",
+    "post",
+    "append",
+    "appendorupdate",
+    "reply",
+    "publish",
+    "insert",
+    "executequery",
+    "add",
+    "remove",
+    "move",
+    "patch",
+    "put",
+    "share",
+    "invite",
+    "copy",
+    "submit",
+    "charge",
+    "refund",
+    "transfer",
+    "createorupdate",
+    "sendmessage",
+    "sendemail",
+    "write",
+    "upload",
+    "deletefile",
+    "clear",
+    "edit",
+    "approve",
+    "close",
+    "merge",
 }
 CORE_PREFIXES = (
-    "n8n-nodes-base.set", "n8n-nodes-base.if", "n8n-nodes-base.switch", "n8n-nodes-base.merge",
-    "n8n-nodes-base.code", "n8n-nodes-base.function", "n8n-nodes-base.noOp", "n8n-nodes-base.wait",
-    "n8n-nodes-base.splitInBatches", "n8n-nodes-base.splitOut", "n8n-nodes-base.aggregate",
-    "n8n-nodes-base.filter", "n8n-nodes-base.sort", "n8n-nodes-base.limit", "n8n-nodes-base.dateTime",
-    "n8n-nodes-base.itemLists", "n8n-nodes-base.removeDuplicates", "n8n-nodes-base.summarize",
-    "n8n-nodes-base.respondToWebhook", "n8n-nodes-base.stopAndError", "n8n-nodes-base.executeWorkflow",
-    "n8n-nodes-base.html", "n8n-nodes-base.markdown", "n8n-nodes-base.xml", "n8n-nodes-base.crypto",
-    "n8n-nodes-base.convertToFile", "n8n-nodes-base.extractFromFile", "n8n-nodes-base.compareDatasets",
-    "n8n-nodes-base.renameKeys", "n8n-nodes-base.form", "n8n-nodes-base.readWriteFile",
-    "n8n-nodes-base.moveBinaryData", "n8n-nodes-base.editImage", "n8n-nodes-base.debugHelper",
+    "n8n-nodes-base.set",
+    "n8n-nodes-base.if",
+    "n8n-nodes-base.switch",
+    "n8n-nodes-base.merge",
+    "n8n-nodes-base.code",
+    "n8n-nodes-base.function",
+    "n8n-nodes-base.noOp",
+    "n8n-nodes-base.wait",
+    "n8n-nodes-base.splitInBatches",
+    "n8n-nodes-base.splitOut",
+    "n8n-nodes-base.aggregate",
+    "n8n-nodes-base.filter",
+    "n8n-nodes-base.sort",
+    "n8n-nodes-base.limit",
+    "n8n-nodes-base.dateTime",
+    "n8n-nodes-base.itemLists",
+    "n8n-nodes-base.removeDuplicates",
+    "n8n-nodes-base.summarize",
+    "n8n-nodes-base.respondToWebhook",
+    "n8n-nodes-base.stopAndError",
+    "n8n-nodes-base.executeWorkflow",
+    "n8n-nodes-base.html",
+    "n8n-nodes-base.markdown",
+    "n8n-nodes-base.xml",
+    "n8n-nodes-base.crypto",
+    "n8n-nodes-base.convertToFile",
+    "n8n-nodes-base.extractFromFile",
+    "n8n-nodes-base.compareDatasets",
+    "n8n-nodes-base.renameKeys",
+    "n8n-nodes-base.form",
+    "n8n-nodes-base.readWriteFile",
+    "n8n-nodes-base.moveBinaryData",
+    "n8n-nodes-base.editImage",
+    "n8n-nodes-base.debugHelper",
     "@n8n/n8n-nodes-langchain.",
 )
 
+MODEL_HOSTS = re.compile(
+    r"api\.openai\.com|api\.anthropic\.com|generativelanguage\.googleapis\.com|openrouter\.ai|api\.groq\.com|"
+    r"api\.mistral\.ai|api\.perplexity\.ai|api\.deepseek\.com|api\.together\.xyz|api\.x\.ai|api\.cohere",
+    re.I,
+)
 SECRET_PATTERNS = [
     ("Anthropic key", re.compile(r"sk-ant-[A-Za-z0-9_-]{20,}")),
     ("OpenAI-style key", re.compile(r"\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}")),
@@ -52,12 +121,22 @@ SECRET_PATTERNS = [
     ("Google API key", re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b")),
     ("Bearer token", re.compile(r"Bearer\s+[A-Za-z0-9._~+/=-]{24,}")),
 ]
-AUTH_FIELD = re.compile(r"^(authorization|x-api-key|api[-_ ]?key|apikey|access[-_ ]?token|token|secret|password|x-auth-token)$", re.I)
-PLACEHOLDER = re.compile(r"your|<|>|\{|x{4,}|\*{3,}|here|replace|example|placeholder|insert|paste|dummy|test", re.I)
+AUTH_FIELD = re.compile(
+    r"^(authorization|x-api-key|api[-_ ]?key|apikey|access[-_ ]?token|token|secret|password|x-auth-token)$",
+    re.I,
+)
+PLACEHOLDER = re.compile(
+    r"your|<|>|\{|x{4,}|\*{3,}|here|replace|example|placeholder|insert|paste|dummy|test",
+    re.I,
+)
 
 
 def _nodes(wf: dict) -> list[dict]:
-    return [n for n in wf.get("nodes", []) if n.get("type") != STICKY and not n.get("disabled")]
+    return [
+        n
+        for n in wf.get("nodes", [])
+        if n.get("type") != STICKY and not n.get("disabled")
+    ]
 
 
 def _op(node: dict) -> str:
@@ -74,7 +153,13 @@ def is_write_action(node: dict) -> bool:
     """A node that changes something outside n8n (sends, creates, updates, deletes, posts)."""
     t = node.get("type", "")
     p = node.get("parameters") or {}
-    if t in ("n8n-nodes-base.httpRequest", "@n8n/n8n-nodes-langchain.toolHttpRequest", "n8n-nodes-base.httpRequestTool"):
+    if t in (
+        "n8n-nodes-base.httpRequest",
+        "@n8n/n8n-nodes-langchain.toolHttpRequest",
+        "n8n-nodes-base.httpRequestTool",
+    ):
+        if MODEL_HOSTS.search(str(p.get("url", ""))):
+            return False  # a POST to a model API asks a question; it changes nothing outside
         return str(p.get("method", "GET")).upper() in {"POST", "PUT", "PATCH", "DELETE"}
     if t.startswith(CORE_PREFIXES) and not t.endswith("Tool"):
         return False
@@ -82,9 +167,25 @@ def is_write_action(node: dict) -> bool:
         return False
     op = _op(node)
     if op:
-        return op.replace("_", "") in WRITE_OPS or any(op.startswith(w) for w in ("send", "create", "update", "delete", "post", "upsert", "append"))
+        return op.replace("_", "") in WRITE_OPS or any(
+            op.startswith(w)
+            for w in ("send", "create", "update", "delete", "post", "upsert", "append")
+        )
     # Nodes without an operation field default to their first operation; for messaging apps that is "send".
-    return any(k in t.lower() for k in ("slack", "telegram", "discord", "twilio", "gmail", "emailsend", "whatsapp", "teams", "smtp"))
+    return any(
+        k in t.lower()
+        for k in (
+            "slack",
+            "telegram",
+            "discord",
+            "twilio",
+            "gmail",
+            "emailsend",
+            "whatsapp",
+            "teams",
+            "smtp",
+        )
+    )
 
 
 def is_approval_step(node: dict) -> bool:
@@ -126,16 +227,21 @@ def _walk_strings(obj, path=""):
         yield path, obj
 
 
-def _auth_values(params: dict):
-    """Header or query parameter pairs like {name: Authorization, value: ...}."""
-    for path, s in _walk_strings(params):
-        if path.endswith(".name") and AUTH_FIELD.match(s.strip()):
-            yield path[:-5], s
-    for key in ("headerParameters", "queryParameters", "bodyParameters"):
-        block = params.get(key) or {}
-        for pair in block.get("parameters", []) if isinstance(block, dict) else []:
-            if isinstance(pair, dict) and AUTH_FIELD.match(str(pair.get("name", "")).strip()):
-                yield key, str(pair.get("value", ""))
+def _auth_values(obj):
+    """Values of name/value pairs (headers, query, body) whose name is an auth field."""
+    if isinstance(obj, dict):
+        name = obj.get("name")
+        if (
+            isinstance(name, str)
+            and AUTH_FIELD.match(name.strip())
+            and isinstance(obj.get("value"), str)
+        ):
+            yield name, obj["value"]
+        for v in obj.values():
+            yield from _auth_values(v)
+    elif isinstance(obj, list):
+        for v in obj:
+            yield from _auth_values(v)
 
 
 def secrets_in_parameters(nodes: list[dict]) -> list[dict]:
@@ -149,12 +255,20 @@ def secrets_in_parameters(nodes: list[dict]) -> list[dict]:
             for label, rx in SECRET_PATTERNS:
                 m = rx.search(s)
                 if m and not PLACEHOLDER.search(m.group(0)):
-                    found.append({"node": n.get("name"), "kind": label, "literal": True})
+                    found.append(
+                        {"node": n.get("name"), "kind": label, "literal": True}
+                    )
         for _, v in _auth_values(params):
             v = v.strip()
             if not v or v.startswith("=") or "{{" in v:
                 continue
-            found.append({"node": n.get("name"), "kind": "auth header in node", "literal": not PLACEHOLDER.search(v)})
+            found.append(
+                {
+                    "node": n.get("name"),
+                    "kind": "auth header in node",
+                    "literal": not PLACEHOLDER.search(v),
+                }
+            )
     seen, out = set(), []
     for f in found:
         k = (f["node"], f["kind"])
@@ -180,26 +294,40 @@ def check(wf: dict) -> dict:
             auth = str(p.get("authentication", "none"))
             if t == "@n8n/n8n-nodes-langchain.chatTrigger" and not p.get("public"):
                 continue  # chat inside the n8n editor only
-            public.append({"node": n.get("name"), "kind": PUBLIC_TRIGGERS[t], "auth": auth != "none"})
+            public.append(
+                {
+                    "node": n.get("name"),
+                    "kind": PUBLIC_TRIGGERS[t],
+                    "auth": auth != "none",
+                }
+            )
     open_triggers = [p for p in public if not p["auth"]]
 
-    error_path = bool(settings.get("errorWorkflow")) or "n8n-nodes-base.errorTrigger" in types or any(
-        n.get("onError") in ("continueErrorOutput",) or n.get("retryOnFail") for n in nodes
+    # Retries alone are not an error path: after the last retry the run still stops with nobody told.
+    error_path = (
+        bool(settings.get("errorWorkflow"))
+        or "n8n-nodes-base.errorTrigger" in types
+        or any(n.get("onError") == "continueErrorOutput" for n in nodes)
     )
 
-    agents = [n for n in nodes if n.get("type") in AGENT_TYPES]
+    agents = [n for n in nodes if is_agent(n)]
     agent_tools = []
     for a in agents:
         for src, kind in ai.get(a.get("name"), []):
             if kind == "ai_tool" and src in by_name:
                 tn = by_name[src]
-                agent_tools.append({
-                    "agent": a.get("name"),
-                    "tool": src,
-                    "type": tn.get("type"),
-                    "writes": is_write_action(tn) or tn.get("type", "").endswith(("toolCode", "toolWorkflow", "mcpClientTool")),
-                    "approval": is_approval_step(tn),
-                })
+                agent_tools.append(
+                    {
+                        "agent": a.get("name"),
+                        "tool": src,
+                        "type": tn.get("type"),
+                        "writes": is_write_action(tn)
+                        or tn.get("type", "").endswith(
+                            ("toolCode", "toolWorkflow", "mcpClientTool")
+                        ),
+                        "approval": is_approval_step(tn),
+                    }
+                )
 
     # Downstream write actions reachable from an agent without passing an approval step.
     unattended = []
@@ -214,14 +342,37 @@ def check(wf: dict) -> dict:
                 node = by_name[nxt]
                 g = gated or is_approval_step(node)
                 if is_write_action(node) and not g:
-                    unattended.append({"agent": a.get("name"), "action": nxt, "type": node.get("type"), "via": "downstream"})
+                    unattended.append(
+                        {
+                            "agent": a.get("name"),
+                            "action": nxt,
+                            "type": node.get("type"),
+                            "via": "downstream",
+                        }
+                    )
                 q.append((nxt, g))
     for t in agent_tools:
         if t["writes"] and not t["approval"]:
-            unattended.append({"agent": t["agent"], "action": t["tool"], "type": t["type"], "via": "tool"})
+            unattended.append(
+                {
+                    "agent": t["agent"],
+                    "action": t["tool"],
+                    "type": t["type"],
+                    "via": "tool",
+                }
+            )
 
     secrets = secrets_in_parameters(nodes)
-    apps = sorted({t.split(".")[-1].replace("Tool", "").replace("Trigger", "") for t in types if not t.startswith(CORE_PREFIXES) and t not in PUBLIC_TRIGGERS and "scheduleTrigger" not in t and "manualTrigger" not in t})
+    apps = sorted(
+        {
+            t.split(".")[-1].replace("Tool", "").replace("Trigger", "")
+            for t in types
+            if not t.startswith(CORE_PREFIXES)
+            and t not in PUBLIC_TRIGGERS
+            and "scheduleTrigger" not in t
+            and "manualTrigger" not in t
+        }
+    )
     writes = [n.get("name") for n in nodes if is_write_action(n)]
 
     return {
@@ -230,8 +381,17 @@ def check(wf: dict) -> dict:
         "public_triggers": public,
         "open_triggers": open_triggers,
         "error_path": error_path,
+        "retries": sum(bool(n.get("retryOnFail")) for n in nodes),
         "documented": any(n.get("type") == STICKY for n in wf.get("nodes", [])),
-        "code_nodes": sum(t in ("n8n-nodes-base.code", "n8n-nodes-base.function", "n8n-nodes-base.functionItem") for t in types),
+        "code_nodes": sum(
+            t
+            in (
+                "n8n-nodes-base.code",
+                "n8n-nodes-base.function",
+                "n8n-nodes-base.functionItem",
+            )
+            for t in types
+        ),
         "has_agent": bool(agents),
         "agent_tools": agent_tools,
         "approval_steps": [n.get("name") for n in nodes if is_approval_step(n)],

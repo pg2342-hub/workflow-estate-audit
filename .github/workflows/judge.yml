@@ -1,0 +1,33 @@
+name: judge with Claude
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: judge at most this many new workflows (0 = all)
+        default: "0"
+permissions:
+  contents: write
+concurrency: judge
+jobs:
+  judge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python -m audit check
+      - run: python -m audit judge --limit ${{ inputs.limit }}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - run: python -m audit report
+      - name: commit results
+        run: |
+          git config user.name "Pranav Gudise"
+          git config user.email "273664482+pg2342-hub@users.noreply.github.com"
+          git add results
+          git commit -m "Judge workflows with Claude and rebuild the estate report" || echo "nothing to commit"
+          git pull --rebase -q
+          git push
