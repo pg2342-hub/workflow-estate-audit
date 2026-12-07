@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workflow estate audit</title>
+<meta name="description" content="Reads every n8n workflow in a template library or a live instance and says which are ready to scale and what to fix first: open triggers, keys typed into nodes, missing error paths, and AI steps that act with no approval.">
+<style>
+.head h1{margin:40px 0 14px}
+.head .lead{max-width:40em}
+.board{margin:32px 0 0;border:1px solid var(--rule);border-radius:16px;background:#f7f7f5;overflow:hidden;scroll-margin-top:24px}
+.bar-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:16px 24px;border-bottom:1px solid var(--rule)}
+.seg{display:flex;width:fit-content;max-width:100%;gap:2px;padding:3px;border:1px solid var(--rule);border-radius:999px;background:var(--paper)}
+.seg button{min-height:38px;padding:0 18px;border:0;border-radius:999px;background:transparent;color:var(--ink-2);font:500 15px/1 var(--sans);cursor:pointer;white-space:nowrap}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-checked=true]{background:var(--ink);color:var(--paper)}
+.cap{margin:0;color:var(--ink-2);font-size:15px;flex:1 1 18em}
+.vline{padding:22px 24px 6px}
+.vline h2{all:unset;display:block;font:300 34px/1.15 var(--serif)}
+.vline p{margin:8px 0 0;font-size:17px;max-width:46em}
+.tally{padding:18px 24px 22px}
+.stack{display:flex;gap:3px;height:22px}
+.stack i{display:block;border-radius:4px;min-width:3px}
+.k-fix{background:var(--ink)}
+.k-gaps{background:repeating-linear-gradient(135deg,var(--ink) 0 1.5px,transparent 1.5px 6px);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.k-ready{background:var(--green)}
+.counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:14px}
+.counts div{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:baseline}
+.counts b{grid-row:span 2;font:300 36px/1 var(--serif);font-variant-numeric:tabular-nums}
+.counts .lab{display:flex;align-items:center;gap:8px;font:500 13px/1.3 var(--mono);letter-spacing:.04em}
+.counts .lab i{width:12px;height:12px;border-radius:3px;flex:none}
+.counts span:last-child{color:var(--ink-2);font-size:14px;line-height:1.35}
+.group{border-top:1px solid var(--rule);padding:6px 24px 22px}
+.group h3{display:flex;align-items:baseline;gap:10px;margin:18px 0 10px;font:300 20px/1.2 var(--serif)}
+.group h3 span{font:400 13px/1 var(--mono);color:var(--ink-2)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:10px}
+button.tile{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:12px 14px;border:1px solid var(--rule);border-radius:12px;background:var(--paper);color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .2s var(--ease)}
+button.tile:hover{border-color:var(--ink);transform:translateY(-2px)}
+button.tile[aria-expanded=true]{border-color:var(--ink);box-shadow:0 0 0 1.5px var(--ink)}
+.tile .name{font:300 18px/1.2 var(--serif)}
+.tile .mini{display:flex;gap:2px;height:8px;margin-top:auto}
+.tile .name+.nums{margin-top:auto}
+.tile .mini i{display:block;border-radius:2px;min-width:2px}
+.tile .nums{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13px;color:var(--ink-2)}
+.tile .nums b{font:300 20px/1 var(--serif);color:var(--ink);margin-right:4px;font-variant-numeric:tabular-nums}
+.badge{min-height:24px;padding:0 10px;font-size:11.5px;align-self:flex-start}
+.badge.gaps{border-style:dashed}
+.detail{border-top:1px solid var(--rule);padding:18px 24px 20px;background:var(--paper)}
+.detail h3{margin:0 0 4px;font:300 22px/1.2 var(--serif)}
+.detail .hint{margin:0;color:var(--ink-2);font-size:15px}
+.items{list-style:none;margin:10px 0 0;padding:0}
+.items li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:4px 16px;align-items:baseline;margin:0;padding:11px 0;border-top:1px solid var(--rule-soft)}
+.items li:first-child{border-top:0}
+.items .why{color:var(--ink-2);font-size:14px;margin-top:3px}
+.items a{color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;padding:12px 24px;border-top:1px solid var(--rule);color:var(--ink-2);font-size:13px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{width:12px;height:12px;border-radius:3px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:56px;align-items:start}
+.content h2{scroll-margin-top:24px}
+.side{position:sticky;top:24px;margin-top:64px;display:grid;gap:22px;font-size:14px;color:var(--ink-2)}
+.side h3{margin:0 0 6px;font:500 13px/1.3 var(--sans);color:var(--ink)}
+.side p{margin:0}
+.side nav a{display:block;padding:5px 0;color:var(--ink-2);text-decoration:none;border-bottom:1px solid var(--rule-soft)}
+.side nav a:hover{color:var(--ink)}
+.side pre{font-size:12px;margin:6px 0 0;white-space:pre-wrap}
+.note{color:var(--ink-2);font-size:15px;max-width:44em;margin-top:14px}
+.point{font-size:17px;max-width:40em}
+.funnel{border:1px solid var(--rule);border-radius:16px;background:#f7f7f5;padding:18px 20px}
+.funnel svg{display:block;width:100%;height:auto;font-variant-numeric:tabular-nums}
+.funnel .lbl{font:400 14px var(--sans);fill:var(--ink)}
+.funnel .num{font:300 22px var(--serif);fill:var(--ink)}
+.funnel .sub{font:400 12.5px var(--sans);fill:var(--ink-2)}
+.shot{border:1px solid var(--rule);border-radius:12px;overflow:hidden;margin:0}
+.shot img{display:block;width:100%;height:auto}
+.shot figcaption{padding:10px 14px;font-size:14px;color:var(--ink-2);border-top:1px solid var(--rule);background:#f7f7f5}
+.digest{background:#f7f7f5;border:1px solid var(--rule);border-radius:12px;padding:14px 16px;font:400 13px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto}
+.score{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--rule);border-radius:16px;background:#f7f7f5;overflow:hidden}
+.score div{padding:18px 20px;font-size:14px;color:var(--ink-2);line-height:1.4}
+.score div+div{border-left:1px solid var(--rule)}
+.score b{display:block;font:300 34px/1.1 var(--serif);color:var(--ink);margin-bottom:6px;font-variant-numeric:tabular-nums}
+@media (max-width:1000px){
+ .layout{grid-template-columns:minmax(0,1fr);gap:0}
+ .side{position:static;margin-top:48px}
+ .score{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .score div:nth-child(3){border-left:0}
+ .score div:nth-child(n+3){border-top:1px solid var(--rule)}
+}
+@media (max-width:700px){
+ .bar-top,.vline,.tally,.group,.detail,.legend{padding-left:16px;padding-right:16px}
+ .vline h2{font-size:28px}
+ .vline p{font-size:16px}
+ .counts{grid-template-columns:1fr;gap:10px}
+ .counts b{font-size:30px;min-width:1.6em}
+ .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ button.tile{padding:10px 11px}
+ .tile .name{font-size:16px}
+ .items li{grid-template-columns:minmax(0,1fr)}
+ .seg button{padding:0 12px;font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){button.tile{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<div class="head">
+<h1>Workflow estate audit</h1>
+<p class="lead">Teams that adopt n8n end up with dozens or hundreds of workflows, built by different people, and nobody can say which ones are safe to lean on. This tool reads every workflow in an instance (or a template library) and sorts each one into fix first, ready with gaps, or ready to scale, with the fix that matters most. It runs as a Python command and as an n8n workflow that posts the same check every Monday.</p>
+</div>
+
+<section class="board" id="board" aria-labelledby="verdict-h">
+  <div class="bar-top">
+    <div class="seg" role="radiogroup" aria-label="Which estate to show">
+      <button type="button" role="radio" aria-checked="true" data-v="library">Public library</button>
+      <button type="button" role="radio" aria-checked="false" data-v="live" tabindex="-1">A live instance</button>
+    </div>
+    <p class="cap" id="cap"></p>
+  </div>
+  <div class="vline" aria-live="polite"><h2 id="verdict-h"></h2><p id="takeaway"></p></div>
+  <div class="tally"><div class="stack" id="stack" aria-hidden="true"></div><div class="counts" id="counts"></div></div>
+  <div class="group" id="tiles"></div>
+  <div class="detail" id="detail" aria-live="polite"></div>
+  <div class="legend"><span><i class="k-fix"></i>Fix first</span><span><i class="k-gaps"></i>Ready with gaps</span><span><i class="k-ready"></i>Ready to scale</span><span>Select a tile to see what to fix.</span></div>
+</section>
+
+<div class="layout">
+<div class="content">
+<h2 id="ai">Where AI acts on its own</h2>
+<p class="point" id="ai-point"></p>
+<div class="funnel" id="funnel"></div>
+<p class="note">Code finds every model step and every action downstream of it. Claude then reads each workflow and says whether the model's output reaches an action (a sent email, a refund, a ticket update) with no person in between, and whether that action should have one.</p>
+
+<h2 id="blockers">What stops a workflow from scaling</h2>
+<div class="score" id="score"></div>
+<p class="note" id="score-note"></p>
+
+<h2 id="digest">The weekly digest, running inside n8n</h2>
+<p class="point">The same checks, ported to a Code node, run as an n8n workflow: it reads every workflow on its own instance through the n8n API every Monday at 8 AM and posts the list to Slack. Below is the workflow and the digest it wrote on a self-hosted n8n loaded with 12 public templates.</p>
+<figure class="shot"><img src="img/digest_canvas.png" alt="The Weekly estate digest workflow in the n8n editor: a Monday 8 AM schedule and a Run now trigger feed Read every workflow, then Check each workflow, then Post the digest to Slack, with an error trigger." width="1440" height="860" loading="lazy"><figcaption>Weekly estate digest in n8n 2.50.8. The Slack step is switched off until a channel is connected.</figcaption></figure>
+<details open><summary>The digest it posted</summary><div class="digest" id="digest-text"></div></details>
+
+<h2 id="rules">How a verdict is decided</h2>
+<div class="scroll"><table><thead><tr><th>Verdict</th><th>Rule</th></tr></thead><tbody>
+<tr><td><span class="badge no-go">FIX FIRST</span></td><td>Any blocker: an open webhook, form or chat trigger anyone can call (Claude rates the risk in the library; code flags any unauthenticated trigger in the live run), a key typed into a node instead of the credential store, or AI output that takes an action needing approval with no approval step.</td></tr>
+<tr><td><span class="badge gaps">WITH GAPS</span></td><td>No blocker, but no error branch or error trigger in the workflow, so a failure stops quietly.</td></tr>
+<tr><td><span class="badge go">READY</span></td><td>No blocker and an error path.</td></tr>
+</tbody></table></div>
+<p class="note">Code checks run first and are exact. Claude reads only what code cannot judge: what the workflow is for, how sensitive its data is, whether an open trigger is a real risk, and whether an AI step's action should wait for a person. The verdict rules are in audit/report.py and audit/live.py.</p>
+</div>
+
+<aside class="side" aria-label="About this build">
+  <nav aria-label="On this page"><a href="#board">Estate board</a><a href="#ai">Where AI acts on its own</a><a href="#blockers">What stops scaling</a><a href="#digest">The weekly digest</a><a href="#rules">How a verdict is decided</a></nav>
+  <div><h3>Data</h3><p id="data-note"></p></div>
+  <div><h3>Run it yourself</h3><p>Python 3.11 or later. Claude needs ANTHROPIC_API_KEY; the live audit needs an n8n API key.</p><pre>python -m audit fetch -n 1000
+python -m audit check
+python -m audit judge
+python -m audit report
+python -m audit live --base http://localhost:5678</pre></div>
+  <div><a class="pill" href="https://github.com/pg2342-hub/workflow-estate-audit">Code on GitHub</a></div>
+</aside>
+</div>
+</main>
+<script>
+const D = /*DATA*/null;
+let view = "library", sel = null;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt = n => n.toLocaleString("en-US");
+const V = ["Fix first","Ready with gaps","Ready to scale"], K = {"Fix first":"fix","Ready with gaps":"gaps","Ready to scale":"ready"};
+const MEANS = {"Fix first":"at least one blocker","Ready with gaps":"no blocker, no error path","Ready to scale":"no blocker, error path in place"};
+const BADGE = {"Fix first":'<span class="badge no-go">FIX FIRST</span>',"Ready with gaps":'<span class="badge gaps">WITH GAPS</span>',"Ready to scale":'<span class="badge go">READY</span>'};
+const seg = [...document.querySelectorAll(".seg button")];
+function show(v){view=v;sel=null;seg.forEach(b=>{const on=b.dataset.v==v;b.setAttribute("aria-checked",String(on));b.tabIndex=on?0:-1;});render();}
+seg.forEach((b,i)=>{b.addEventListener("click",()=>show(b.dataset.v));
+ b.addEventListener("keydown",e=>{if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key))return;e.preventDefault();const n=seg[(i+1)%seg.length];show(n.dataset.v);n.focus();});});
+const bar = (cnt,tot,cls) => V.filter(k=>cnt[k]).map(k=>`<i class="k-${K[k]}" style="flex:${cnt[k]} 1 0" title="${k}: ${cnt[k]}"></i>`).join("");
+function render(){
+ const E = D[view], s = E.summary, cnt = s.verdicts, n = s.workflows;
+ document.getElementById("cap").textContent = E.caption;
+ document.getElementById("verdict-h").textContent = E.headline;
+ document.getElementById("takeaway").innerHTML = E.takeaway;
+ document.getElementById("stack").innerHTML = bar(cnt,n);
+ document.getElementById("counts").innerHTML = V.map(k=>`<div><b>${fmt(cnt[k]||0)}</b><span class="lab"><i class="k-${K[k]}"></i>${k.toUpperCase()}</span><span>${MEANS[k]}</span></div>`).join("");
+ const t = document.getElementById("tiles");
+ if(view=="library"){
+  t.innerHTML = `<h3>By business function <span>${E.groups.length} groups, as Claude classed each workflow</span></h3><div class="tiles">`+E.groups.map(g=>
+   `<button type="button" class="tile" data-k="${esc(g.name)}" aria-expanded="${sel==g.name}" aria-controls="detail"><span class="name">${esc(g.name)}</span><span class="mini">${bar(g,g.n)}</span><span class="nums"><span><b>${g.n}</b>workflows</span><span><b>${g["Fix first"]}</b>fix first</span></span></button>`).join("")+`</div>`;
+ } else {
+  t.innerHTML = `<h3>Every workflow on the instance <span>${n} workflows, imported as published</span></h3><div class="tiles">`+E.rows.map(r=>
+   `<button type="button" class="tile" data-k="${esc(r.id)}" aria-expanded="${sel==r.id}" aria-controls="detail">${BADGE[r.verdict]}<span class="name">${esc(r.short)}</span><span class="nums"><span><b>${r.findings.length}</b>finding${r.findings.length==1?"":"s"}</span><span><b>${r.runs}</b>run${r.runs==1?"":"s"}</span></span></button>`).join("")+`</div>`;
+ }
+ t.querySelectorAll("button.tile").forEach(b=>b.addEventListener("click",()=>{sel = sel==b.dataset.k?null:b.dataset.k; render(); if(sel) document.getElementById("detail").scrollIntoView({block:"nearest",behavior:"smooth"});}));
+ detail();
+}
+function detail(){
+ const E = D[view], d = document.getElementById("detail");
+ if(!sel){ d.innerHTML = `<h3>${view=="library"?"Select a function":"Select a workflow"}</h3><p class="hint">${E.hint}</p>`; return; }
+ if(view=="library"){
+  const g = E.groups.find(x=>x.name==sel);
+  d.innerHTML = `<h3>${esc(g.name)}</h3><p class="hint">${g["Fix first"]} of ${g.n} need a fix first. ${g.examples.length?"The fix-first workflows with the most nodes, and the fix Claude would make first:":""}</p><ul class="items">`+
+   g.examples.map(x=>`<li>${BADGE[x.verdict]}<div><a href="${esc(x.url)}">${esc(x.name)}</a><div class="why">${esc(x.blockers.join("; "))}. Fix: ${esc(x.top_fix)}</div></div></li>`).join("")+`</ul>`;
+ } else {
+  const r = E.rows.find(x=>x.id==sel);
+  d.innerHTML = `<h3>${esc(r.name)}</h3><p class="hint">${r.runs?`${r.runs} run${r.runs==1?"":"s"} on record (${esc(r.runtext)}).`:"No runs on record yet."} <a href="${esc(r.url)}">Published template</a></p><ul class="items">`+
+   (r.findings.length? r.findings.map(f=>`<li>${BADGE[f.startsWith("No error")||f.startsWith("No notes")?"Ready with gaps":"Fix first"]}<div>${esc(f)}</div></li>`).join("") : `<li>${BADGE["Ready to scale"]}<div>Nothing to fix: no open trigger, no key in a node, an error path in place.</div></li>`)+`</ul>`;
+ }
+}
+// static sections
+const L = D.library.summary;
+document.getElementById("ai-point").innerHTML = D.ai_point;
+document.getElementById("funnel").innerHTML = D.funnel_svg;
+document.getElementById("score").innerHTML = D.score.map(x=>`<div><b>${x.n}</b>${x.label}</div>`).join("");
+document.getElementById("score-note").textContent = D.score_note;
+document.getElementById("digest-text").textContent = D.digest;
+document.getElementById("data-note").textContent = D.data_note;
+render();
+</script>
+</body>
+</html>
