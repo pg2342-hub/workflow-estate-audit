@@ -1,78 +1,111 @@
 {
-  "agent_acts_needing_approval": 0,
-  "agent_acts_needing_approval_pct_of_agents": 0.0,
-  "agents_with_any_approval_step": 0,
+  "agent_acts_needing_approval": 57,
+  "agent_acts_needing_approval_pct_of_agents": 37.7,
+  "agents_with_any_approval_step": 38,
+  "ai_acts_needing_approval": 119,
+  "ai_acts_needing_approval_pct_of_ai": 23.0,
+  "ai_with_any_approval_step": 138,
   "blockers": {
-    "Open webhook trigger anyone can call": 4
+    "AI output acts with no human approval step": 128,
+    "Key typed into a node instead of the credential store": 19,
+    "Open chat trigger anyone can call": 5,
+    "Open form trigger anyone can call": 132,
+    "Open form/webhook trigger anyone can call": 28,
+    "Open webhook trigger anyone can call": 143
   },
   "by_function": {
     "Customer support": {
-      "Fix first": 2,
-      "Ready to scale": 0,
-      "Ready with gaps": 0,
-      "n": 2
+      "Fix first": 50,
+      "Ready to scale": 13,
+      "Ready with gaps": 13,
+      "n": 76
     },
     "Data and reporting": {
-      "Fix first": 0,
-      "Ready to scale": 0,
-      "Ready with gaps": 1,
-      "n": 1
+      "Fix first": 6,
+      "Ready to scale": 12,
+      "Ready with gaps": 18,
+      "n": 36
     },
     "Engineering and DevOps": {
-      "Fix first": 2,
-      "Ready to scale": 0,
-      "Ready with gaps": 2,
-      "n": 4
+      "Fix first": 26,
+      "Ready to scale": 16,
+      "Ready with gaps": 17,
+      "n": 59
     },
     "Finance and accounting": {
-      "Fix first": 0,
-      "Ready to scale": 0,
-      "Ready with gaps": 1,
-      "n": 1
+      "Fix first": 46,
+      "Ready to scale": 29,
+      "Ready with gaps": 44,
+      "n": 119
     },
     "HR and recruiting": {
-      "Fix first": 0,
-      "Ready to scale": 0,
-      "Ready with gaps": 1,
-      "n": 1
+      "Fix first": 12,
+      "Ready to scale": 4,
+      "Ready with gaps": 14,
+      "n": 30
+    },
+    "IT and security ops": {
+      "Fix first": 9,
+      "Ready to scale": 10,
+      "Ready with gaps": 18,
+      "n": 37
+    },
+    "Legal and compliance": {
+      "Fix first": 16,
+      "Ready to scale": 13,
+      "Ready with gaps": 8,
+      "n": 37
     },
     "Marketing and content": {
-      "Fix first": 0,
-      "Ready to scale": 3,
-      "Ready with gaps": 6,
-      "n": 9
+      "Fix first": 77,
+      "Ready to scale": 37,
+      "Ready with gaps": 116,
+      "n": 230
+    },
+    "Operations and logistics": {
+      "Fix first": 51,
+      "Ready to scale": 14,
+      "Ready with gaps": 28,
+      "n": 93
+    },
+    "Other": {
+      "Fix first": 4,
+      "Ready to scale": 2,
+      "Ready with gaps": 10,
+      "n": 16
     },
     "Personal productivity": {
-      "Fix first": 0,
-      "Ready to scale": 0,
-      "Ready with gaps": 1,
-      "n": 1
+      "Fix first": 11,
+      "Ready to scale": 13,
+      "Ready with gaps": 32,
+      "n": 56
     },
     "Sales and CRM": {
-      "Fix first": 0,
-      "Ready to scale": 0,
-      "Ready with gaps": 1,
-      "n": 1
+      "Fix first": 74,
+      "Ready to scale": 47,
+      "Ready with gaps": 90,
+      "n": 211
     }
   },
   "created_from": "2026-10-16",
-  "created_to": "2026-10-17",
-  "keys_in_params": 0,
-  "mean_nodes": 15.1,
-  "median_nodes": 13,
-  "no_error_path": 17,
-  "open_trigger_risky": 4,
-  "sensitive": 10,
+  "created_to": "2026-12-04",
+  "keys_in_params": 19,
+  "mean_nodes": 24.6,
+  "median_nodes": 21,
+  "no_error_path": 669,
+  "open_trigger_risky": 309,
+  "sensitive": 512,
   "verdict_pct": {
-    "Fix first": 20.0,
-    "Ready to scale": 15.0,
-    "Ready with gaps": 65.0
+    "Fix first": 38.2,
+    "Ready to scale": 21.0,
+    "Ready with gaps": 40.8
   },
   "verdicts": {
-    "Fix first": 4,
-    "Ready to scale": 3,
-    "Ready with gaps": 13
+    "Fix first": 382,
+    "Ready to scale": 210,
+    "Ready with gaps": 408
   },
-  "with_agent": 0,
-  "workflows": 20
+  "with_agent": 151,
+  "with_model_step": 518,
+  "workflows": 1000
 }
