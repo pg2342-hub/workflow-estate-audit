@@ -110,7 +110,7 @@ CORE_PREFIXES = (
 MODEL_HOSTS = re.compile(
     r"api\.openai\.com|api\.anthropic\.com|generativelanguage\.googleapis\.com|openrouter\.ai|api\.groq\.com|"
     r"api\.mistral\.ai|api\.perplexity\.ai|api\.deepseek\.com|api\.together\.xyz|api\.x\.ai|api\.cohere",
-    re.I,
+    re.IGNORECASE,
 )
 SECRET_PATTERNS = [
     ("Anthropic key", re.compile(r"sk-ant-[A-Za-z0-9_-]{20,}")),
@@ -122,12 +122,19 @@ SECRET_PATTERNS = [
     ("Bearer token", re.compile(r"Bearer\s+[A-Za-z0-9._~+/=-]{24,}")),
 ]
 AUTH_FIELD = re.compile(
-    r"^(authorization|x-api-key|api[-_ ]?key|apikey|access[-_ ]?token|token|secret|password|x-auth-token)$",
-    re.I,
+    r"^(authorization|token|bearer)$|api[-_ ]?key|apikey|access[-_ ]?token|auth[-_ ]?token|secret|password|private[-_ ]?key",
+    re.IGNORECASE,
+)
+KEY_IN_URL = re.compile(
+    r"[?&](api_?key|apikey|key|token|access_token|auth)=([^&{}=\s]{8,})", re.IGNORECASE
+)
+MODEL_NODE = re.compile(
+    r"langchain\.(lmChat|lm[A-Z]|chainLlm|chainSummarization|informationExtractor|textClassifier|sentimentAnalysis|openAi|anthropic|googleGemini|agent)|"
+    r"n8n-nodes-base\.(openAi|anthropic|googleGemini|mistralAi|perplexity)",
 )
 PLACEHOLDER = re.compile(
     r"your|<|>|\{|x{4,}|\*{3,}|here|replace|example|placeholder|insert|paste|dummy|test",
-    re.I,
+    re.IGNORECASE,
 )
 
 
@@ -146,7 +153,7 @@ def _op(node: dict) -> str:
 
 
 def _is_trigger(t: str) -> bool:
-    return t.endswith("Trigger") or t.endswith(".webhook") or t in PUBLIC_TRIGGERS
+    return t.endswith(("Trigger", ".webhook")) or t in PUBLIC_TRIGGERS
 
 
 def is_write_action(node: dict) -> bool:
@@ -233,7 +240,7 @@ def _auth_values(obj):
         name = obj.get("name")
         if (
             isinstance(name, str)
-            and AUTH_FIELD.match(name.strip())
+            and AUTH_FIELD.search(name.strip())
             and isinstance(obj.get("value"), str)
         ):
             yield name, obj["value"]
@@ -258,6 +265,20 @@ def secrets_in_parameters(nodes: list[dict]) -> list[dict]:
                     found.append(
                         {"node": n.get("name"), "kind": label, "literal": True}
                     )
+        for path, s in _walk_strings(params):
+            m = (
+                KEY_IN_URL.search(s)
+                if "url" in path.lower() and not s.startswith("=")
+                else None
+            )
+            if m:
+                found.append(
+                    {
+                        "node": n.get("name"),
+                        "kind": "key in URL",
+                        "literal": not PLACEHOLDER.search(m.group(2)),
+                    }
+                )
         for _, v in _auth_values(params):
             v = v.strip()
             if not v or v.startswith("=") or "{{" in v:
@@ -393,6 +414,11 @@ def check(wf: dict) -> dict:
             for t in types
         ),
         "has_agent": bool(agents),
+        "has_model_step": any(MODEL_NODE.search(t) for t in types)
+        or any(
+            MODEL_HOSTS.search(str((n.get("parameters") or {}).get("url", "")))
+            for n in nodes
+        ),
         "agent_tools": agent_tools,
         "approval_steps": [n.get("name") for n in nodes if is_approval_step(n)],
         "agent_unattended_actions": unattended,

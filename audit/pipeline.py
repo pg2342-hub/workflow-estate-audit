@@ -17,9 +17,8 @@ def run_checks(data: Path, out: Path) -> None:
     rows = load(data)
     out.parent.mkdir(parents=True, exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
-        for r in rows:
-            f.write(
-                json.dumps({"id": r["id"], **check(r["workflow"])}, sort_keys=True)
-                + "\n"
-            )
+        f.writelines(
+            json.dumps({"id": r["id"], **check(r["workflow"])}, sort_keys=True) + "\n"
+            for r in rows
+        )
     print(f"checked {len(rows)} workflows -> {out}")

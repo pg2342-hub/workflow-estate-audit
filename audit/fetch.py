@@ -24,7 +24,7 @@ def _get(url: str, tries: int = 4) -> dict:
                 urllib.request.Request(url, headers=UA), timeout=60
             ) as r:
                 return json.loads(r.read())
-        except Exception:
+        except (OSError, ValueError):
             if i == tries - 1:
                 raise
             time.sleep(2 * (i + 1))
@@ -71,7 +71,11 @@ def main(n: int, out: Path) -> None:
         for w in listing:
             try:
                 rec = fetch_workflow(w["id"])
-            except Exception as e:  # a removed template should not stop the run
+            except (
+                OSError,
+                ValueError,
+                KeyError,
+            ) as e:  # a removed template should not stop the run
                 print(f"skip {w['id']}: {e}")
                 continue
             f.write(json.dumps(rec, sort_keys=True) + "\n")

@@ -49,11 +49,14 @@ Answer with JSON only, in the schema given. Field rules:
 - consequential_actions: the actions that change something outside n8n and would matter if they went wrong
   (messages to customers or staff, CRM or database writes, posts, payments, deletes, account changes).
   Leave out writes to the workflow's own log sheet or a test channel. Empty list if none.
-- agent_review: only when the workflow has an AI agent node (has_agent true); otherwise applies=false and the rest false or "".
-  acts_without_approval: true when the agent, or a step after it, can take a consequential action with no human approval step in between.
+- ai_review: about every model step (an AI agent node, an LLM chain, or an HTTP call to a model API; has_model_step true).
+  applies: true when there is any model step; otherwise false, the two booleans false, and reason "".
+  acts_without_approval: true when the model's output, or a tool the agent calls, drives a consequential action
+  (sent, posted, published, written to a system of record, money moved, records changed or deleted) with no human approval step in between.
   needs_approval: true when a careful enterprise would want a person to approve that action before it happens
-  (customer-facing messages, money, deletes, record changes, public posts). Drafts, internal summaries and read-only lookups do not need approval.
-  reason: one sentence naming the action.
+  (anything customer-facing or public, money, deletes, record changes). Internal drafts, internal summaries and alerts to the team,
+  and writes to the workflow's own log do not need approval.
+  reason: one sentence naming the action and the model step behind it.
 - open_trigger_risk: when the facts list a public trigger with no authentication. "none" if there is no such trigger;
   "acceptable" if being reachable by anyone is the point and causes no harm (a public lead form that only stores a row);
   "risky" if anyone on the internet could make it spend money, send messages, change records or run an agent.
@@ -68,7 +71,7 @@ SCHEMA = {
         "owner_role": {"type": "string"},
         "data_sensitivity": {"type": "string", "enum": SENSITIVITY},
         "consequential_actions": {"type": "array", "items": {"type": "string"}},
-        "agent_review": {
+        "ai_review": {
             "type": "object",
             "properties": {
                 "applies": {"type": "boolean"},
@@ -96,7 +99,7 @@ SCHEMA = {
         "owner_role",
         "data_sensitivity",
         "consequential_actions",
-        "agent_review",
+        "ai_review",
         "open_trigger_risk",
         "top_fix",
     ],

@@ -27,13 +27,13 @@ def blockers(chk: dict, jdg: dict) -> list[str]:
         out.append(f"Open {'/'.join(kinds).lower()} trigger anyone can call")
     if chk["secrets_in_params"]:
         out.append("Key typed into a node instead of the credential store")
-    ar = jdg.get("agent_review") or {}
+    ar = jdg.get("ai_review") or {}
     if (
         ar.get("applies")
         and ar.get("acts_without_approval")
         and ar.get("needs_approval")
     ):
-        out.append("AI agent acts without a human approval step")
+        out.append("AI output acts with no human approval step")
     return out
 
 
@@ -70,13 +70,14 @@ def build(out: Path, data: Path = Path("data/templates.jsonl.gz")) -> dict:
                 "blockers": b,
                 "error_path": c["error_path"],
                 "has_agent": c["has_agent"],
-                "agent_unattended": bool(
-                    (j.get("agent_review") or {}).get("acts_without_approval")
+                "has_model_step": c["has_model_step"],
+                "ai_unattended": bool(
+                    (j.get("ai_review") or {}).get("acts_without_approval")
                 ),
-                "agent_needs_approval": bool(
-                    (j.get("agent_review") or {}).get("needs_approval")
+                "ai_needs_approval": bool(
+                    (j.get("ai_review") or {}).get("needs_approval")
                 ),
-                "agent_reason": (j.get("agent_review") or {}).get("reason", ""),
+                "ai_reason": (j.get("ai_review") or {}).get("reason", ""),
                 "approval_steps": len(c["approval_steps"]),
                 "open_trigger_risk": j["open_trigger_risk"],
                 "secrets": [s["kind"] for s in c["secrets_in_params"]],
@@ -89,9 +90,9 @@ def build(out: Path, data: Path = Path("data/templates.jsonl.gz")) -> dict:
 
     n = len(rows)
     agents = [r for r in rows if r["has_agent"]]
-    agent_act = [
-        r for r in agents if r["agent_unattended"] and r["agent_needs_approval"]
-    ]
+    ai = [r for r in rows if r["has_model_step"]]
+    ai_act = [r for r in ai if r["ai_unattended"] and r["ai_needs_approval"]]
+    agent_act = [r for r in agents if r["ai_unattended"] and r["ai_needs_approval"]]
     v = Counter(r["verdict"] for r in rows)
     by_fn = {}
     for fn in sorted({r["function"] for r in rows}):
@@ -108,6 +109,10 @@ def build(out: Path, data: Path = Path("data/templates.jsonl.gz")) -> dict:
         "verdicts": {k: v.get(k, 0) for k in VERDICTS},
         "verdict_pct": {k: pct(v.get(k, 0), n) for k in VERDICTS},
         "no_error_path": sum(not r["error_path"] for r in rows),
+        "with_model_step": len(ai),
+        "ai_acts_needing_approval": len(ai_act),
+        "ai_acts_needing_approval_pct_of_ai": pct(len(ai_act), len(ai)),
+        "ai_with_any_approval_step": sum(r["approval_steps"] > 0 for r in ai),
         "with_agent": len(agents),
         "agent_acts_needing_approval": len(agent_act),
         "agent_acts_needing_approval_pct_of_agents": pct(len(agent_act), len(agents)),

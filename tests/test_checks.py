@@ -137,27 +137,25 @@ def test_secrets():
 
 def test_verdict_rules():
     c = check(wf([node("A", "n8n-nodes-base.set")], settings={"errorWorkflow": "1"}))
-    j = {"open_trigger_risk": "none", "agent_review": {"applies": False}}
+    j = {"open_trigger_risk": "none", "ai_review": {"applies": False}}
     assert verdict(c, j) == "Ready to scale"
     c2 = check(wf([node("A", "n8n-nodes-base.set")]))
     assert verdict(c2, j) == "Ready with gaps"
     j3 = {
         "open_trigger_risk": "none",
-        "agent_review": {
+        "ai_review": {
             "applies": True,
             "acts_without_approval": True,
             "needs_approval": True,
         },
     }
-    assert blockers(c, j3) == ["AI agent acts without a human approval step"]
+    assert blockers(c, j3) == ["AI output acts with no human approval step"]
     c4 = check(wf([node("Hook", "n8n-nodes-base.webhook")]))
     assert (
-        verdict(c4, {"open_trigger_risk": "acceptable", "agent_review": {}})
+        verdict(c4, {"open_trigger_risk": "acceptable", "ai_review": {}})
         == "Ready with gaps"
     )
-    assert (
-        verdict(c4, {"open_trigger_risk": "risky", "agent_review": {}}) == "Fix first"
-    )
+    assert verdict(c4, {"open_trigger_risk": "risky", "ai_review": {}}) == "Fix first"
 
 
 def test_post_to_model_api_is_not_a_write():
@@ -178,3 +176,44 @@ def test_openai_node_counts_as_agent_only_in_assistant_mode():
     assert check(
         wf([node("O", "@n8n/n8n-nodes-langchain.openAi", resource="assistant")])
     )["has_agent"]
+
+
+def test_keys_in_set_fields_and_urls():
+    s = node(
+        "Config",
+        "n8n-nodes-base.set",
+        assignments={
+            "assignments": [
+                {"name": "HUNTER_API_KEY", "value": "YOUR_KEY_HERE", "type": "string"}
+            ]
+        },
+    )
+    u = node(
+        "Get",
+        "n8n-nodes-base.httpRequest",
+        url="https://api.example.com/v1/search?api_key=a8f3k29dk3l2m4",
+    )
+    found = secrets_in_parameters([s, u])
+    assert {f["kind"] for f in found} == {"auth header in node", "key in URL"}
+    assert [f["literal"] for f in found if f["kind"] == "key in URL"] == [True]
+
+
+def test_model_step():
+    assert check(wf([node("L", "@n8n/n8n-nodes-langchain.lmChatOpenAi")]))[
+        "has_model_step"
+    ]
+    assert check(
+        wf(
+            [
+                node(
+                    "H",
+                    "n8n-nodes-base.httpRequest",
+                    method="POST",
+                    url="https://api.anthropic.com/v1/messages",
+                )
+            ]
+        )
+    )["has_model_step"]
+    assert not check(
+        wf([node("H", "n8n-nodes-base.httpRequest", url="https://example.com")])
+    )["has_model_step"]
